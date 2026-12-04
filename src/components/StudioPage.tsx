@@ -436,6 +436,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
       window.localStorage.removeItem('teleprompter_settings_v2');
       window.localStorage.removeItem('teleprompter_settings_v3');
       window.localStorage.removeItem('teleprompter_onboarding_dismissed_v1');
+      window.localStorage.removeItem('teleprompter_terms_accepted_v1');
     } catch {
       // ignore storage errors
     }
