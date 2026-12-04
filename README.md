@@ -57,12 +57,14 @@ teleprompter-studio/
 │   ├── components/
 │   │   ├── BottomDock.tsx        # Auto-hiding 5-control dock + Devices & Style popovers
 │   │   ├── FramingGuides.tsx     # Apple Camera-style rule-of-thirds overlay
+│   │   ├── LandingPage.tsx       # Zero-permission landing page (Pro features, Privacy, Free)
 │   │   ├── OnboardingHint.tsx    # Dismissible 3-step studio quick tour
 │   │   ├── PrivacyModal.tsx      # 100% offline guarantees & hardware/storage privacy controls
 │   │   ├── PrompterCard.tsx      # Draggable/resizable lens-aligned prompter & countdown ring
 │   │   ├── ReviewModal.tsx       # Instant MP4 playback, metadata, Download & Retake
 │   │   ├── ScriptDrawer.tsx      # Slide-over multi-script editor & .txt/.md importer
 │   │   ├── ShortcutsModal.tsx    # Keyboard shortcuts reference modal
+│   │   ├── StudioPage.tsx        # Main teleprompter & 4K recording studio page
 │   │   └── TopStatusPill.tsx     # Aspect segmented control, telemetry, mic VU meter & REC timer
 │   ├── hooks/
 │   │   ├── useLocalStorage.ts    # Persistent localStorage state hook

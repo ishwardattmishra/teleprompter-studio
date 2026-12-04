@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Loader2,
   ShieldCheck,
+  ArrowLeft,
 } from 'lucide-react';
 import type { FramingGuideMode, RecorderState, StreamTelemetry } from '../types/studio';
 import { formatTimer } from '../utils/scriptParser';
@@ -25,6 +26,7 @@ interface TopStatusPillProps {
   ephemeralMode: boolean;
   onOpenPrivacy: () => void;
   onOpenShortcuts: () => void;
+  onBackToHome?: () => void;
 }
 
 const FRAMING_OPTIONS: Array<{ mode: FramingGuideMode; label: string }> = [
@@ -50,6 +52,7 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
   ephemeralMode,
   onOpenPrivacy,
   onOpenShortcuts,
+  onBackToHome,
 }) => {
   const segmentRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
@@ -104,6 +107,19 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3">
       <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/10 bg-[#161618]/90 px-2 py-1 backdrop-blur-xl">
+        {onBackToHome && (
+          <button
+            type="button"
+            disabled={isRecordingOrFinalizing}
+            onClick={onBackToHome}
+            className="flex h-6 w-6 items-center justify-center rounded-full text-[#98989D] transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+            title="Back to overview"
+            aria-label="Back to overview"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </button>
+        )}
+
         {/* Apple-style Flat Segmented Aspect Ratio Control */}
         <div
           className="flex items-center rounded-full bg-[#242426] p-0.5 text-[11px]"
