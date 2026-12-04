@@ -3,11 +3,130 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Teleprompter Studio — 100% Offline 4K Prompter & MP4 Recorder</title>
+    <title>Teleprompter Studio — Free 100% Offline 4K Teleprompter &amp; MP4 Recorder</title>
     <meta
       name="description"
-      content="A calm, zero-backend, 100% browser-based 4K teleprompter and MP4 video recording studio."
+      content="Free, 100% offline 4K teleprompter and browser MP4 video recorder. Record hardware-accelerated 16:9 or 9:16 video straight to your device with zero uploads, zero accounts, and zero watermarks."
     />
+    <meta
+      name="keywords"
+      content="free 4k teleprompter, online teleprompter recorder, offline teleprompter, browser mp4 video recorder, privacy teleprompter, beamsplitter teleprompter web app, webcam teleprompter"
+    />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#11100E" />
+    <meta name="application-name" content="Teleprompter Studio" />
+
+    <link rel="canonical" href="https://teleprompter-studio.pages.dev/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Teleprompter Studio" />
+    <meta property="og:url" content="https://teleprompter-studio.pages.dev/" />
+    <meta
+      property="og:title"
+      content="Teleprompter Studio — Free 100% Offline 4K Teleprompter &amp; MP4 Recorder"
+    />
+    <meta
+      property="og:description"
+      content="Speak to the lens, not the screen. A calm, 100% client-side 4K teleprompter and MP4 video studio with zero servers, zero uploads, and zero cost."
+    />
+    <meta property="og:image" content="https://teleprompter-studio.pages.dev/og-cover.svg" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Teleprompter Studio — Free 100% Offline 4K Teleprompter &amp; MP4 Recorder"
+    />
+    <meta
+      name="twitter:description"
+      content="Free, 100% offline 4K teleprompter and MP4 recorder running completely inside your browser. Zero uploads, zero watermarks."
+    />
+    <meta name="twitter:image" content="https://teleprompter-studio.pages.dev/og-cover.svg" />
+
+    <!-- Structured Data: SoftwareApplication & FAQPage for Search + AI Answer Engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Teleprompter Studio",
+            "url": "https://teleprompter-studio.pages.dev/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any (Modern Web Browser)",
+            "browserRequirements": "Requires a browser with WebRTC getUserMedia and MediaRecorder or WebCodecs support.",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "A 100% client-side, offline-capable 4K teleprompter and hardware-accelerated MP4 video recording studio running entirely inside your browser.",
+            "featureList": [
+              "True 4K 3840x2160 at 60fps camera probing with live hardware telemetry",
+              "Browser-native H.264/AAC MP4 recording with WebCodecs and mp4-muxer fallback",
+              "Automatic resolution-based bitrate scaling (40 Mbps for 4K, 16 Mbps for 1080p, 8 Mbps for 720p)",
+              "Direct-to-disk streaming via File System Access API",
+              "60fps GPU-accelerated teleprompter scrolling with Sans, Serif, and Mono typefaces",
+              "Native, 16:9 landscape, and 9:16 portrait WYSIWYG recording and preview parity",
+              "Beamsplitter horizontal and vertical text flip and unburned selfie preview mirror",
+              "100% offline processing with zero server uploads, hardware kill-switch, and private session mode"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is Teleprompter Studio really 100% free with no watermarks?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every feature—including 4K MP4 export, unlimited scripts, beamsplitter mirroring, and direct-to-disk streaming—is completely free with no watermarks, subscriptions, or time limits because your own browser performs all video encoding locally."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does my video or script ever get uploaded to a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Camera capture, microphone metering, teleprompter scrolling, and MP4 encoding happen 100% locally in your browser. Zero bytes of video, audio, or script text leave your device."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Teleprompter Studio work offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Once the page loads, you can disconnect Wi-Fi completely and continue editing scripts, rehearsing, and recording 4K MP4 videos."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the exported MP4 show the teleprompter text?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The recorder captures only your raw, unmirrored camera feed. Your teleprompter script, cues, framing guides, and mirror preview never appear in the exported MP4 file."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What browsers and aspect ratios are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Teleprompter Studio runs on modern Chrome, Edge, Safari, and Firefox using native MP4 MediaRecorder or a built-in WebCodecs plus mp4-muxer fallback, supporting Native, 16:9 landscape, and 9:16 vertical recording."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#11100E] text-[#F4F1EA] antialiased">
     <div id="root"></div>

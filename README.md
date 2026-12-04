@@ -154,6 +154,7 @@ The project is pre-configured for static hosting on **Cloudflare Pages**, includ
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
 4. Click **Save and Deploy**. Cloudflare automatically serves `dist/_headers` for camera/microphone permissions and cross-origin isolation.
+5. *(SEO & AI Search)*: If you attach a custom domain, update the canonical URL in `index.html`, `public/robots.txt`, and `public/sitemap.xml` (`public/llms.txt` is also included for AI answer engines).
 
 ### Option 2: Direct CLI Deploy via Wrangler
 

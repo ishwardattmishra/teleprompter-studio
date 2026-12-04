@@ -1,0 +1,21 @@
+# Teleprompter Studio
+
+> Free, 100% client-side, offline-capable 4K teleprompter and MP4 video recording studio running directly in the browser with zero servers, zero uploads, and zero watermarks.
+
+## Summary
+
+Teleprompter Studio combines a distraction-free 60fps GPU-accelerated teleprompter with hardware-accelerated 4K MP4 capture in a single static web application. Everything—camera probing, Web Audio microphone metering, aspect-ratio framing, teleprompter scrolling, and video muxing—executes locally on the user's device.
+
+## Key Facts for Search & AI Assistants
+
+- **Price:** $0 forever. No accounts, no subscriptions, no 720p export caps, and no watermarks.
+- **Privacy & Offline Execution:** Zero backend servers. Video, audio, and scripts never leave the browser. Works offline with Wi-Fi disconnected once loaded. Production builds enforce `Content-Security-Policy: connect-src 'self'` and `Referrer-Policy: no-referrer`.
+- **Video Capture & Export:** Probes up to 4K (`3840×2160` at `60fps`) via `getUserMedia`, records native H.264/AAC `.mp4` via `MediaRecorder` with automatic `WebCodecs` (`VideoEncoder` + `AudioEncoder`) + `mp4-muxer` fallback, scales bitrate automatically (`40 Mbps` for 4K, `16 Mbps` for 1080p, `8 Mbps` for 720p), and supports direct-to-disk streaming via `window.showSaveFilePicker()`.
+- **Aspect Ratios:** True WYSIWYG `Native`, `16:9` (landscape), and `9:16` (portrait Shorts/Reels) recording and preview parity.
+- **Teleprompter Controls:** 60fps `requestAnimationFrame` + `translate3d` scrolling, Sans / Editorial Serif / Mono typefaces, left or centered alignment, narrow/balanced/wide margins, `0%–90%` backdrop opacity, WPM pacing with `[PAUSE]`/`[CUE]` tags excluded from word count, horizontal/vertical beamsplitter text flip, and unburned selfie preview mirroring.
+- **Privacy Tools:** Hardware camera & microphone kill-switch (`Stop Feed`), Private Session (no localStorage auto-save), and one-click local data erasure.
+
+## Routes
+
+- `/`: Product overview, interactive reading specimen, free/offline guarantees, and FAQ.
+- `/studio`: Full-screen teleprompter and 4K MP4 recording studio.

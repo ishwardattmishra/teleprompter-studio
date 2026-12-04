@@ -1,0 +1,17 @@
+{
+  "name": "Teleprompter Studio",
+  "short_name": "Teleprompter",
+  "description": "Free, 100% offline 4K teleprompter and MP4 video recording studio running directly in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11100E",
+  "theme_color": "#D94426",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

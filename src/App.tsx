@@ -17,6 +17,13 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(resolveRouteFromLocation);
 
   useEffect(() => {
+    document.title =
+      route === 'studio'
+        ? 'Studio — Teleprompter Studio (100% Offline 4K Recorder)'
+        : 'Teleprompter Studio — Free 100% Offline 4K Teleprompter & MP4 Recorder';
+  }, [route]);
+
+  useEffect(() => {
     const onPopState = () => {
       setRoute(resolveRouteFromLocation());
     };

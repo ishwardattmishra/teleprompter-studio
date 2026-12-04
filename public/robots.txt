@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+# AI Search & Answer Engines
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://teleprompter-studio.pages.dev/sitemap.xml

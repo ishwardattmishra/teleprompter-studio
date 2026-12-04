@@ -44,6 +44,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) =>
             <a href="#privacy" className="transition-colors hover:text-[#1C1B18]">
               Privacy
             </a>
+            <a href="#faq" className="transition-colors hover:text-[#1C1B18]">
+              FAQ
+            </a>
           </nav>
 
           <button
@@ -57,6 +60,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) =>
         </div>
       </header>
 
+      <main>
       {/* Asymmetric Editorial Hero */}
       <section className="mx-auto max-w-6xl px-6 pb-20 pt-14 sm:pt-20">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
@@ -394,6 +398,63 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) =>
           </div>
         </div>
       </section>
+
+      {/* Frequently Asked Questions (aligned with JSON-LD FAQPage) */}
+      <section
+        id="faq"
+        aria-labelledby="faq-heading"
+        className="border-t border-[#1C1B18]/10 bg-[#F7F5F0] py-16"
+      >
+        <div className="mx-auto max-w-4xl px-6">
+          <p className="font-mono-studio text-[11px] uppercase tracking-[0.14em] text-[#5C5850]">
+            Questions &amp; Answers
+          </p>
+          <h2
+            id="faq-heading"
+            className="font-display mt-2 text-3xl font-normal tracking-tight text-[#1C1B18]"
+          >
+            Common questions before your first take.
+          </h2>
+
+          <div className="mt-8 divide-y divide-[#1C1B18]/10 border-y border-[#1C1B18]/10">
+            {[
+              {
+                q: 'Is Teleprompter Studio really 100% free with no watermarks?',
+                a: 'Yes. Every feature—including 4K MP4 export, unlimited scripts, beamsplitter mirroring, and direct-to-disk streaming—is completely free with no watermarks, subscriptions, or time limits because your own browser performs all video encoding locally.',
+              },
+              {
+                q: 'Does my video or script ever get uploaded to a server?',
+                a: 'No. Camera capture, microphone metering, teleprompter scrolling, and MP4 encoding happen 100% locally in your browser. Zero bytes of video, audio, or script text leave your device.',
+              },
+              {
+                q: 'Does Teleprompter Studio work offline?',
+                a: 'Yes. Once the page loads, you can disconnect Wi-Fi completely and continue editing scripts, rehearsing, and recording 4K MP4 videos.',
+              },
+              {
+                q: 'Does the exported MP4 show the teleprompter text?',
+                a: 'No. The recorder captures only your raw, unmirrored camera feed. Your teleprompter script, cues, framing guides, and mirror preview never appear in the exported MP4 file.',
+              },
+              {
+                q: 'What browsers and aspect ratios are supported?',
+                a: 'Teleprompter Studio runs on modern Chrome, Edge, Safari, and Firefox using native MP4 MediaRecorder or a built-in WebCodecs plus mp4-muxer fallback, supporting Native, 16:9 landscape, and 9:16 vertical recording.',
+              },
+            ].map((item) => (
+              <details key={item.q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[#1C1B18]">
+                  <span>{item.q}</span>
+                  <span className="font-mono-studio text-base font-normal text-[#5C5850] transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2.5 pr-6 text-sm leading-relaxed text-[#5C5850]">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+      </main>
 
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-[#1C1B18]/10 bg-[#F7F5F0] py-12">
