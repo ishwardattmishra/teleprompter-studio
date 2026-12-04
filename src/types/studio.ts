@@ -2,6 +2,12 @@ export type FramingGuideMode = 'off' | '16:9' | '9:16';
 
 export type PreviewFitMode = 'contain' | 'cover';
 
+export type PrompterFontFamily = 'sans' | 'serif' | 'mono';
+
+export type PrompterTextAlign = 'left' | 'center';
+
+export type PrompterMarginSize = 'compact' | 'balanced' | 'wide';
+
 export type CountdownDuration = 0 | 3 | 5;
 
 export type ResolutionTier = '4K' | '1440p' | '1080p' | '720p' | 'SD';
@@ -35,6 +41,9 @@ export interface PrompterSettings {
   wpm: number;
   fontSize: number;
   lineHeight: number;
+  fontFamily?: PrompterFontFamily;
+  textAlign?: PrompterTextAlign;
+  marginX?: PrompterMarginSize;
   opacity: number; // 0 to 90
   mirrorH: boolean;
   mirrorV: boolean;

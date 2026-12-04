@@ -2,7 +2,10 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: dark light;
+    --font-display: "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, "Cascadia Mono", Menlo, monospace;
   }
 
   html {
@@ -16,14 +19,27 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #000000;
-    color: #f5f5f7;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+    background-color: #11100E;
+    color: #F4F1EA;
+    font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Minimal flat studio scrollbars */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-mono-studio {
+  font-family: var(--font-mono);
+}
+
+/* Warm restrained scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -34,36 +50,37 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(140, 132, 120, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(140, 132, 120, 0.45);
 }
 
-/* Apple-style flat range slider */
+/* Tactile studio range slider */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 3px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(244, 241, 234, 0.16);
   outline: none;
 }
 
 input[type="range"].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border-radius: 9999px;
-  background: #ffffff;
-  border: 0.5px solid rgba(0, 0, 0, 0.2);
+  background: #F4F1EA;
+  border: 1px solid rgba(17, 16, 14, 0.4);
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
 input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.15);
+  background: #FFFFFF;
 }

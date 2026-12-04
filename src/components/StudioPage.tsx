@@ -27,6 +27,9 @@ const DEFAULT_SETTINGS: PrompterSettings = {
   wpm: 135,
   fontSize: 34,
   lineHeight: 1.45,
+  fontFamily: 'sans',
+  textAlign: 'center',
+  marginX: 'balanced',
   opacity: 65,
   mirrorH: false,
   mirrorV: false,
@@ -532,10 +535,10 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
   const stageH = outputCrop.height;
 
   return (
-    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-black text-[#F5F5F7]">
+    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#11100E] text-[#F4F1EA]">
       {/* Exact 1:1 WYSIWYG Live Camera Stage matching outputCrop (width x height) */}
       <div
-        className="relative flex items-center justify-center overflow-hidden rounded-lg border border-white/[0.08] bg-black"
+        className="relative flex items-center justify-center overflow-hidden rounded-lg border border-[#F4F1EA]/10 bg-[#11100E]"
         style={{
           width: `min(100vw, calc(100vh * ${stageW} / ${stageH}))`,
           height: `min(100vh, calc(100vw * ${stageH} / ${stageW}))`,
@@ -559,18 +562,18 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
 
       {/* Camera Permission / Device Error Overlay */}
       {streamError && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/90 p-6">
-          <div className="max-w-sm rounded-2xl border border-white/10 bg-[#161618] p-6 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FF3B30]/15 text-[#FF3B30]">
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-[#11100E]/92 p-6">
+          <div className="max-w-sm rounded-xl border border-[#F4F1EA]/12 bg-[#1A1815] p-6 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#D94426]/15 text-[#D94426]">
               <VideoOff className="h-5 w-5" />
             </div>
-            <h2 className="mb-1.5 text-sm font-semibold text-white">
-              Camera Access Needed
+            <h2 className="font-display mb-1.5 text-base font-normal text-[#F4F1EA]">
+              Camera access needed
             </h2>
-            <p className="mb-3 text-xs leading-relaxed text-[#98989D]">
+            <p className="mb-3 text-xs leading-relaxed text-[#A8A297]">
               {streamError}
             </p>
-            <div className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-[#30D158]/15 px-3 py-1 text-[11px] font-medium text-[#30D158]">
+            <div className="mb-5 inline-flex items-center gap-1.5 rounded-md bg-[#4E9F72]/15 px-3 py-1 text-[11px] font-medium text-[#8FD4AB]">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>100% Offline · Zero server uploads</span>
             </div>
@@ -578,7 +581,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
               <button
                 type="button"
                 onClick={retryStream}
-                className="inline-flex items-center gap-2 rounded-full bg-[#0A84FF] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A84FF]/90"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#D94426] px-5 py-2 text-xs font-medium text-[#FAF8F4] transition-colors hover:bg-[#C1381C]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Retry Camera</span>
@@ -590,21 +593,21 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
 
       {/* Privacy Hardware Kill-Switch Overlay */}
       {isPrivacyStopped && !streamError && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/92 p-6">
-          <div className="max-w-sm rounded-2xl border border-white/10 bg-[#161618] p-6 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FF9F0A]/15 text-[#FF9F0A]">
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-[#11100E]/94 p-6">
+          <div className="max-w-sm rounded-xl border border-[#F4F1EA]/12 bg-[#1A1815] p-6 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#A6681B]/20 text-[#F2B76B]">
               <VideoOff className="h-5 w-5" />
             </div>
-            <h2 className="mb-1.5 text-sm font-semibold text-white">
-              Camera &amp; Mic Paused
+            <h2 className="font-display mb-1.5 text-base font-normal text-[#F4F1EA]">
+              Camera &amp; mic paused
             </h2>
-            <p className="mb-5 text-xs leading-relaxed text-[#98989D]">
+            <p className="mb-5 text-xs leading-relaxed text-[#A8A297]">
               Hardware access is stopped (indicator light off). You can keep editing scripts offline and resume anytime.
             </p>
             <button
               type="button"
               onClick={resumeHardwareAccess}
-              className="inline-flex items-center gap-2 rounded-full bg-[#30D158] px-5 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#30D158]/90"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#F4F1EA] px-5 py-2 text-xs font-medium text-[#1C1B18] transition-colors hover:bg-white"
             >
               <Video className="h-3.5 w-3.5" />
               <span>Resume Camera &amp; Mic</span>
@@ -613,15 +616,15 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
         </div>
       )}
 
-      {/* Flat Error Toast */}
+      {/* Warm Error Toast */}
       {recorderError && !dismissedRecorderError && (
-        <div className="fixed bottom-20 left-4 z-40 flex max-w-sm items-start gap-2.5 rounded-xl border border-[#FF3B30]/30 bg-[#161618]/95 p-3.5 text-xs text-white backdrop-blur-xl">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B30]" />
-          <p className="flex-1 leading-relaxed text-[#E5E5EA]">{recorderError}</p>
+        <div className="fixed bottom-20 left-4 z-40 flex max-w-sm items-start gap-2.5 rounded-xl border border-[#D94426]/40 bg-[#1A1815]/96 p-3.5 text-xs text-[#F4F1EA] backdrop-blur-md">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D94426]" />
+          <p className="flex-1 leading-relaxed text-[#E5E0D5]">{recorderError}</p>
           <button
             type="button"
             onClick={() => setDismissedRecorderError(true)}
-            className="rounded p-0.5 text-[#98989D] hover:text-white"
+            className="rounded p-0.5 text-[#A8A297] hover:text-[#F4F1EA]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -660,6 +663,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
         onTogglePlay={togglePlay}
         onResetToTop={resetToTop}
         onNudgeOffset={nudgeOffset}
+        onOpenScripts={() => setActivePanel('scripts')}
         viewportRef={prompterViewportRef}
         contentRef={prompterContentRef}
         textBlockRef={prompterTextBlockRef}

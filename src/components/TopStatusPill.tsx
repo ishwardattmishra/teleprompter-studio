@@ -56,7 +56,6 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
 }) => {
   const segmentRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
-  // 60fps direct-DOM flat segmented VU meter (zero React re-renders)
   useEffect(() => {
     if (!analyserNode) {
       segmentRefs.current.forEach((el) => {
@@ -106,13 +105,13 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3">
-      <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/10 bg-[#161618]/90 px-2 py-1 backdrop-blur-xl">
+      <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-xl border border-[#F4F1EA]/12 bg-[#1A1815]/92 px-2 py-1 backdrop-blur-md">
         {onBackToHome && (
           <button
             type="button"
             disabled={isRecordingOrFinalizing}
             onClick={onBackToHome}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[#98989D] transition-colors hover:bg-white/10 hover:text-white disabled:opacity-40"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-[#A8A297] transition-colors hover:bg-[#F4F1EA]/10 hover:text-[#F4F1EA] disabled:opacity-40"
             title="Back to overview"
             aria-label="Back to overview"
           >
@@ -120,9 +119,9 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
           </button>
         )}
 
-        {/* Apple-style Flat Segmented Aspect Ratio Control */}
+        {/* Segmented Aspect Ratio Selector */}
         <div
-          className="flex items-center rounded-full bg-[#242426] p-0.5 text-[11px]"
+          className="flex items-center rounded-lg bg-[#262420] p-0.5 text-[11px]"
           role="group"
           aria-label="Output aspect ratio"
           title="Output MP4 & preview aspect ratio"
@@ -135,10 +134,10 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
                 type="button"
                 disabled={isRecordingOrFinalizing}
                 onClick={() => onSetFramingGuide(mode)}
-                className={`rounded-full px-2.5 py-1 font-medium transition-colors disabled:opacity-50 ${
+                className={`rounded-md px-2.5 py-1 font-medium transition-colors disabled:opacity-50 ${
                   active
-                    ? 'bg-[#3A3A3C] text-white'
-                    : 'text-[#98989D] hover:text-white'
+                    ? 'bg-[#F4F1EA] text-[#1C1B18]'
+                    : 'text-[#A8A297] hover:text-[#F4F1EA]'
                 }`}
               >
                 {label}
@@ -147,23 +146,23 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
           })}
         </div>
 
-        <div className="h-3.5 w-px bg-white/10" />
+        <div className="h-3.5 w-px bg-[#F4F1EA]/12" />
 
-        {/* Hardware Telemetry Badge */}
+        {/* Hardware Telemetry */}
         <div
-          className="flex items-center gap-1.5 px-1.5 text-[11px] font-medium tabular-nums text-[#E5E5EA]"
+          className="flex items-center gap-1.5 px-1 text-[11px] font-medium tabular-nums text-[#E5E0D5]"
           title={`Encoder: ${encoderModeLabel}`}
         >
           {isStreamLoading ? (
             <>
-              <Loader2 className="h-3 w-3 animate-spin text-[#FF9F0A]" />
-              <span className="text-[#98989D]">Probing camera…</span>
+              <Loader2 className="h-3 w-3 animate-spin text-[#F2B76B]" />
+              <span className="text-[#A8A297]">Probing camera…</span>
             </>
           ) : telemetry ? (
             <>
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  telemetry.tier === '4K' ? 'bg-[#30D158]' : 'bg-[#0A84FF]'
+                  telemetry.tier === '4K' ? 'bg-[#4E9F72]' : 'bg-[#F2B76B]'
                 }`}
               />
               <span>
@@ -172,35 +171,35 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
             </>
           ) : isPrivacyStopped ? (
             <>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF9F0A]" />
-              <span className="text-[#FF9F0A]">Camera Off</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F2B76B]" />
+              <span className="text-[#F2B76B]">Camera Off</span>
             </>
           ) : (
             <>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF3B30]" />
-              <span className="text-[#98989D]">No Camera</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D94426]" />
+              <span className="text-[#A8A297]">No Camera</span>
             </>
           )}
         </div>
 
-        {/* Flat Segmented Mic Level Meter */}
+        {/* Segmented Microphone Meter */}
         <div
-          className="flex items-center gap-1.5 rounded-full bg-[#242426] px-2 py-1"
+          className="flex items-center gap-1.5 rounded-md bg-[#262420] px-2 py-1"
           title={telemetry?.hasAudio ? 'Live microphone level' : 'No microphone active'}
         >
           {telemetry?.hasAudio && analyserNode ? (
-            <Mic className="h-3 w-3 text-[#30D158]" />
+            <Mic className="h-3 w-3 text-[#4E9F72]" />
           ) : (
-            <MicOff className="h-3 w-3 text-[#636366]" />
+            <MicOff className="h-3 w-3 text-[#736E65]" />
           )}
           <div className="flex items-center gap-0.5">
             {Array.from({ length: MIC_SEGMENTS }).map((_, i) => {
               const colorClass =
                 i >= 7
-                  ? 'bg-[#FF3B30]'
+                  ? 'bg-[#D94426]'
                   : i >= 5
-                    ? 'bg-[#FF9F0A]'
-                    : 'bg-[#30D158]';
+                    ? 'bg-[#F2B76B]'
+                    : 'bg-[#4E9F72]';
               return (
                 <span
                   key={i}
@@ -215,10 +214,9 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
           </div>
         </div>
 
-        {/* Direct-to-disk indicator */}
         {directToDiskActive && (
           <div
-            className="hidden items-center gap-1 rounded-full bg-[#30D158]/15 px-2 py-1 text-[11px] font-medium text-[#30D158] md:flex"
+            className="hidden items-center gap-1 rounded-md bg-[#4E9F72]/15 px-2 py-1 text-[11px] font-medium text-[#8FD4AB] md:flex"
             title="Direct-to-disk streaming enabled"
           >
             <HardDrive className="h-3 w-3" />
@@ -226,43 +224,41 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
           </div>
         )}
 
-        {/* Flat Apple Red REC Timer */}
         {recorderState === 'recording' && (
-          <div className="flex items-center gap-1.5 rounded-full bg-[#FF3B30] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white">
+          <div className="flex items-center gap-1.5 rounded-md bg-[#D94426] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
             <span>REC {formatTimer(recordingDuration)}</span>
           </div>
         )}
 
         {recorderState === 'finalizing' && (
-          <div className="flex items-center gap-1.5 rounded-full bg-[#FF9F0A]/20 px-2.5 py-1 text-[11px] font-medium text-[#FF9F0A]">
+          <div className="flex items-center gap-1.5 rounded-md bg-[#A6681B]/25 px-2.5 py-1 text-[11px] font-medium text-[#F2B76B]">
             <Loader2 className="h-3 w-3 animate-spin" />
             <span>Saving…</span>
           </div>
         )}
 
-        {/* 100% Offline & Privacy Center Button */}
+        {/* 100% Local Privacy Trigger */}
         <button
           type="button"
           onClick={onOpenPrivacy}
-          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+          className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
             ephemeralMode || isPrivacyStopped
-              ? 'bg-[#0A84FF]/20 text-[#0A84FF] hover:bg-[#0A84FF]/30'
-              : 'bg-[#30D158]/15 text-[#30D158] hover:bg-[#30D158]/25'
+              ? 'bg-[#F2B76B]/20 text-[#F2B76B] hover:bg-[#F2B76B]/30'
+              : 'bg-[#4E9F72]/15 text-[#8FD4AB] hover:bg-[#4E9F72]/25'
           }`}
-          title="100% Offline · Zero server uploads · Click for Privacy Controls"
+          title="100% Offline · Zero server uploads · Privacy controls"
         >
           <ShieldCheck className="h-3 w-3" />
           <span className="hidden sm:inline">
-            {ephemeralMode ? 'Ephemeral' : '100% Local'}
+            {ephemeralMode ? 'Private' : '100% Local'}
           </span>
         </button>
 
-        {/* Shortcuts Button */}
         <button
           type="button"
           onClick={onOpenShortcuts}
-          className="flex h-6 w-6 items-center justify-center rounded-full text-[#98989D] transition-colors hover:bg-white/10 hover:text-white"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-[#A8A297] transition-colors hover:bg-[#F4F1EA]/10 hover:text-[#F4F1EA]"
           title="Keyboard shortcuts (?)"
           aria-label="Keyboard shortcuts"
         >
