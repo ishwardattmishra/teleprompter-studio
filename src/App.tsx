@@ -1,0 +1,674 @@
+import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { VideoOff, RefreshCw, AlertTriangle, X } from 'lucide-react';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { useMediaStream } from './hooks/useMediaStream';
+import { useMp4Recorder, type DiskSaveTarget } from './hooks/useMp4Recorder';
+import { usePrompterScroll } from './hooks/usePrompterScroll';
+import { TopStatusPill } from './components/TopStatusPill';
+import { FramingGuides } from './components/FramingGuides';
+import { PrompterCard } from './components/PrompterCard';
+import { BottomDock } from './components/BottomDock';
+import { ScriptDrawer } from './components/ScriptDrawer';
+import { ReviewModal } from './components/ReviewModal';
+import { ShortcutsModal } from './components/ShortcutsModal';
+import { OnboardingHint } from './components/OnboardingHint';
+import { DEFAULT_SCRIPTS, countSpokenWords } from './utils/scriptParser';
+import { computeOutputCrop } from './utils/croppedStream';
+import type {
+  CountdownDuration,
+  DockPanel,
+  PrompterSettings,
+  RecorderState,
+  ScriptItem,
+} from './types/studio';
+
+const DEFAULT_SETTINGS: PrompterSettings = {
+  wpm: 135,
+  fontSize: 34,
+  lineHeight: 1.45,
+  opacity: 65,
+  mirrorH: false,
+  mirrorV: false,
+  previewMirror: true,
+  previewFit: 'contain',
+  framingGuide: 'off',
+  countdownSeconds: 3,
+  directToDisk: false,
+  cardX: null,
+  cardY: 64,
+  cardWidth: 680,
+  cardHeight: 300,
+};
+
+export function App() {
+  const [scripts, setScripts] = useLocalStorage<ScriptItem[]>(
+    'teleprompter_scripts_v1',
+    DEFAULT_SCRIPTS,
+  );
+  const [activeScriptId, setActiveScriptId] = useLocalStorage<string>(
+    'teleprompter_active_script_v1',
+    DEFAULT_SCRIPTS[0].id,
+  );
+  const [settings, setSettings] = useLocalStorage<PrompterSettings>(
+    'teleprompter_settings_v3',
+    DEFAULT_SETTINGS,
+  );
+  const [onboardingDismissed, setOnboardingDismissed] = useLocalStorage<boolean>(
+    'teleprompter_onboarding_dismissed_v1',
+    false,
+  );
+
+  const [activePanel, setActivePanel] = useState<DockPanel>(null);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [countdownRemaining, setCountdownRemaining] = useState<number | null>(null);
+  const [isDockDimmed, setIsDockDimmed] = useState(false);
+  const [dismissedRecorderError, setDismissedRecorderError] = useState(false);
+  const [decodedSize, setDecodedSize] = useState<{ width: number; height: number } | null>(null);
+
+  const videoPreviewRef = useRef<HTMLVideoElement | null>(null);
+  const prompterViewportRef = useRef<HTMLDivElement | null>(null);
+  const prompterContentRef = useRef<HTMLDivElement | null>(null);
+  const prompterTextBlockRef = useRef<HTMLDivElement | null>(null);
+  const prompterProgressRef = useRef<HTMLDivElement | null>(null);
+
+  const countdownTimerRef = useRef<number | null>(null);
+  const pendingDiskTargetRef = useRef<DiskSaveTarget | null>(null);
+  const dockFadeTimerRef = useRef<number | null>(null);
+
+  const activeScript = useMemo(() => {
+    return scripts.find((s) => s.id === activeScriptId) ?? scripts[0] ?? DEFAULT_SCRIPTS[0];
+  }, [scripts, activeScriptId]);
+
+  const wordCount = useMemo(
+    () => countSpokenWords(activeScript.content),
+    [activeScript.content],
+  );
+
+  const updateSettings = useCallback(
+    (patch: Partial<PrompterSettings>) => {
+      setSettings((prev) => ({ ...prev, ...patch }));
+    },
+    [setSettings],
+  );
+
+  const {
+    stream,
+    telemetry,
+    analyserNode,
+    videoDevices,
+    audioDevices,
+    selectedVideoId,
+    selectedAudioId,
+    setSelectedVideoId,
+    setSelectedAudioId,
+    isLoading: isStreamLoading,
+    error: streamError,
+    retryStream,
+  } = useMediaStream(settings.framingGuide);
+
+  const {
+    isRecording,
+    isFinalizing,
+    recordingDuration,
+    encoderModeLabel,
+    supportsDirectToDisk,
+    error: recorderError,
+    lastResult,
+    prepareDiskTarget,
+    abortDiskTarget,
+    startRecording,
+    stopRecording,
+    clearResult,
+  } = useMp4Recorder(telemetry?.hasAudio ?? true);
+
+  const {
+    isPlaying,
+    play,
+    pause,
+    togglePlay,
+    resetToTop,
+    nudgeOffset,
+  } = usePrompterScroll({
+    wpm: settings.wpm,
+    wordCount,
+    viewportRef: prompterViewportRef,
+    contentRef: prompterContentRef,
+    textBlockRef: prompterTextBlockRef,
+    progressBarRef: prompterProgressRef,
+  });
+
+  const recorderState: RecorderState = isFinalizing
+    ? 'finalizing'
+    : isRecording
+      ? 'recording'
+      : countdownRemaining !== null
+        ? 'countdown'
+        : 'idle';
+
+  const syncDecodedDimensions = useCallback(() => {
+    const videoEl = videoPreviewRef.current;
+    if (!videoEl) return;
+    if (videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+      setDecodedSize((prev) => {
+        if (prev && prev.width === videoEl.videoWidth && prev.height === videoEl.videoHeight) {
+          return prev;
+        }
+        return { width: videoEl.videoWidth, height: videoEl.videoHeight };
+      });
+    }
+  }, []);
+
+  // Bind raw camera stream to live preview <video> element
+  useEffect(() => {
+    const videoEl = videoPreviewRef.current;
+    if (!videoEl) return;
+    setDecodedSize(null);
+    if (stream) {
+      videoEl.srcObject = stream;
+      void videoEl.play().then(syncDecodedDimensions).catch(() => undefined);
+    } else {
+      videoEl.srcObject = null;
+    }
+  }, [stream, syncDecodedDimensions]);
+
+  // True decoded source dimensions (prefers videoWidth/videoHeight over getSettings())
+  const sourceDimensions = useMemo(() => {
+    if (decodedSize) return decodedSize;
+    if (telemetry) return { width: telemetry.width, height: telemetry.height };
+    return { width: 16, height: 9 };
+  }, [decodedSize, telemetry]);
+
+  // Exact WYSIWYG output dimensions shared by both live preview stage and MP4 recorder
+  const outputCrop = useMemo(
+    () => computeOutputCrop(sourceDimensions.width, sourceDimensions.height, settings.framingGuide),
+    [sourceDimensions.width, sourceDimensions.height, settings.framingGuide],
+  );
+
+  // Reset dismissed error flag whenever a new recorder error occurs
+  useEffect(() => {
+    if (recorderError) {
+      setDismissedRecorderError(false);
+    }
+  }, [recorderError]);
+
+  // Auto-hide bottom dock 2 seconds after recording starts; wake immediately on activity
+  const scheduleDockFade = useCallback(() => {
+    if (dockFadeTimerRef.current !== null) {
+      window.clearTimeout(dockFadeTimerRef.current);
+      dockFadeTimerRef.current = null;
+    }
+    setIsDockDimmed(false);
+    if (isRecording) {
+      dockFadeTimerRef.current = window.setTimeout(() => {
+        setIsDockDimmed(true);
+      }, 2000);
+    }
+  }, [isRecording]);
+
+  useEffect(() => {
+    if (!isRecording) {
+      if (dockFadeTimerRef.current !== null) {
+        window.clearTimeout(dockFadeTimerRef.current);
+        dockFadeTimerRef.current = null;
+      }
+      setIsDockDimmed(false);
+      return;
+    }
+
+    scheduleDockFade();
+    const wake = () => scheduleDockFade();
+
+    window.addEventListener('mousemove', wake, { passive: true });
+    window.addEventListener('pointerdown', wake, { passive: true });
+    window.addEventListener('keydown', wake, { passive: true });
+
+    return () => {
+      window.removeEventListener('mousemove', wake);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+      if (dockFadeTimerRef.current !== null) {
+        window.clearTimeout(dockFadeTimerRef.current);
+      }
+    };
+  }, [isRecording, scheduleDockFade]);
+
+  const cancelCountdown = useCallback(() => {
+    if (countdownTimerRef.current !== null) {
+      window.clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setCountdownRemaining(null);
+    if (pendingDiskTargetRef.current) {
+      const target = pendingDiskTargetRef.current;
+      pendingDiskTargetRef.current = null;
+      void abortDiskTarget(target);
+    }
+  }, [abortDiskTarget]);
+
+  const beginRecordingNow = useCallback(
+    async (activeStream: MediaStream, diskTarget: DiskSaveTarget | null) => {
+      const effectiveTelemetry = telemetry
+        ? {
+            ...telemetry,
+            width: sourceDimensions.width,
+            height: sourceDimensions.height,
+          }
+        : null;
+      const started = await startRecording(
+        activeStream,
+        effectiveTelemetry,
+        diskTarget,
+        settings.framingGuide,
+      );
+      if (started) {
+        play();
+      }
+    },
+    [play, settings.framingGuide, sourceDimensions.height, sourceDimensions.width, startRecording, telemetry],
+  );
+
+  const handleRecordAction = useCallback(async () => {
+    if (recorderState === 'finalizing') return;
+
+    if (recorderState === 'recording') {
+      pause();
+      await stopRecording();
+      return;
+    }
+
+    if (recorderState === 'countdown') {
+      cancelCountdown();
+      return;
+    }
+
+    if (!stream) return;
+
+    setActivePanel(null);
+
+    let diskTarget: DiskSaveTarget | null = null;
+    if (settings.directToDisk && supportsDirectToDisk) {
+      try {
+        diskTarget = await prepareDiskTarget();
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        diskTarget = null;
+      }
+    }
+
+    if (settings.countdownSeconds === 0) {
+      await beginRecordingNow(stream, diskTarget);
+      return;
+    }
+
+    pendingDiskTargetRef.current = diskTarget;
+    let remaining = settings.countdownSeconds;
+    setCountdownRemaining(remaining);
+
+    countdownTimerRef.current = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        if (countdownTimerRef.current !== null) {
+          window.clearInterval(countdownTimerRef.current);
+          countdownTimerRef.current = null;
+        }
+        setCountdownRemaining(null);
+        const target = pendingDiskTargetRef.current;
+        pendingDiskTargetRef.current = null;
+        void beginRecordingNow(stream, target);
+      } else {
+        setCountdownRemaining(remaining);
+      }
+    }, 1000);
+  }, [
+    beginRecordingNow,
+    cancelCountdown,
+    pause,
+    prepareDiskTarget,
+    recorderState,
+    settings.countdownSeconds,
+    settings.directToDisk,
+    stopRecording,
+    stream,
+    supportsDirectToDisk,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (countdownTimerRef.current !== null) {
+        window.clearInterval(countdownTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleUpdateScript = useCallback(
+    (id: string, patch: Partial<Pick<ScriptItem, 'title' | 'content'>>) => {
+      setScripts((prev) =>
+        prev.map((s) =>
+          s.id === id ? { ...s, ...patch, updatedAt: Date.now() } : s,
+        ),
+      );
+    },
+    [setScripts],
+  );
+
+  const handleCreateScript = useCallback(() => {
+    const newScript: ScriptItem = {
+      id: `script-${Date.now()}`,
+      title: `Take ${scripts.length + 1}`,
+      content: '[CUE: Take a breath & smile]\n\nStart writing your new script here…',
+      updatedAt: Date.now(),
+    };
+    setScripts((prev) => [newScript, ...prev]);
+    setActiveScriptId(newScript.id);
+    resetToTop();
+  }, [resetToTop, scripts.length, setActiveScriptId, setScripts]);
+
+  const handleImportScript = useCallback(
+    (title: string, content: string) => {
+      const imported: ScriptItem = {
+        id: `script-${Date.now()}`,
+        title,
+        content,
+        updatedAt: Date.now(),
+      };
+      setScripts((prev) => [imported, ...prev]);
+      setActiveScriptId(imported.id);
+      resetToTop();
+    },
+    [resetToTop, setActiveScriptId, setScripts],
+  );
+
+  const handleDeleteScript = useCallback(
+    (id: string) => {
+      setScripts((prev) => {
+        if (prev.length <= 1) return prev;
+        const next = prev.filter((s) => s.id !== id);
+        if (activeScriptId === id && next[0]) {
+          setActiveScriptId(next[0].id);
+        }
+        return next;
+      });
+    },
+    [activeScriptId, setActiveScriptId, setScripts],
+  );
+
+  const handleCycleCountdown = useCallback(() => {
+    const order: CountdownDuration[] = [0, 3, 5];
+    const next = order[(order.indexOf(settings.countdownSeconds) + 1) % order.length];
+    updateSettings({ countdownSeconds: next });
+  }, [settings.countdownSeconds, updateSettings]);
+
+  const handleDownloadMp4 = useCallback(() => {
+    if (!lastResult) return;
+    const anchor = document.createElement('a');
+    anchor.href = lastResult.url;
+    anchor.download = lastResult.fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  }, [lastResult]);
+
+  const handleRetake = useCallback(() => {
+    clearResult();
+    pause();
+    resetToTop();
+  }, [clearResult, pause, resetToTop]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        Boolean(target?.isContentEditable);
+
+      if (e.key === 'Escape') {
+        if (recorderState === 'countdown') {
+          e.preventDefault();
+          cancelCountdown();
+          return;
+        }
+        if (isShortcutsOpen) {
+          setIsShortcutsOpen(false);
+          return;
+        }
+        if (activePanel) {
+          setActivePanel(null);
+          return;
+        }
+        if (lastResult) {
+          clearResult();
+          return;
+        }
+        return;
+      }
+
+      if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        void handleRecordAction();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateSettings({ wpm: Math.min(260, settings.wpm + 5) });
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateSettings({ wpm: Math.max(60, settings.wpm - 5) });
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        updateSettings({ fontSize: Math.min(72, settings.fontSize + 2) });
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        updateSettings({ fontSize: Math.max(18, settings.fontSize - 2) });
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        updateSettings({ mirrorH: !settings.mirrorH });
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetToTop();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setIsShortcutsOpen((v) => !v);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activePanel,
+    cancelCountdown,
+    clearResult,
+    handleRecordAction,
+    isShortcutsOpen,
+    lastResult,
+    recorderState,
+    resetToTop,
+    settings.fontSize,
+    settings.mirrorH,
+    settings.wpm,
+    togglePlay,
+    updateSettings,
+  ]);
+
+  const stageW = outputCrop.width;
+  const stageH = outputCrop.height;
+
+  return (
+    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-black text-[#F5F5F7]">
+      {/* Exact 1:1 WYSIWYG Live Camera Stage matching outputCrop (width x height) */}
+      <div
+        className="relative flex items-center justify-center overflow-hidden rounded-lg border border-white/[0.08] bg-black"
+        style={{
+          width: `min(100vw, calc(100vh * ${stageW} / ${stageH}))`,
+          height: `min(100vh, calc(100vw * ${stageH} / ${stageW}))`,
+        }}
+      >
+        <video
+          ref={videoPreviewRef}
+          autoPlay
+          playsInline
+          muted
+          onLoadedMetadata={syncDecodedDimensions}
+          onResize={syncDecodedDimensions}
+          className="h-full w-full object-cover"
+          style={{
+            transform: settings.previewMirror ? 'scaleX(-1)' : 'none',
+          }}
+        />
+
+        <FramingGuides mode={settings.framingGuide} />
+      </div>
+
+      {/* Camera Permission / Device Error Overlay */}
+      {streamError && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/90 p-6">
+          <div className="max-w-sm rounded-2xl border border-white/10 bg-[#161618] p-6 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FF3B30]/15 text-[#FF3B30]">
+              <VideoOff className="h-5 w-5" />
+            </div>
+            <h2 className="mb-1.5 text-sm font-semibold text-white">
+              Camera Access Needed
+            </h2>
+            <p className="mb-5 text-xs leading-relaxed text-[#98989D]">
+              {streamError}
+            </p>
+            <button
+              type="button"
+              onClick={retryStream}
+              className="inline-flex items-center gap-2 rounded-full bg-[#0A84FF] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A84FF]/90"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Retry Camera</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Flat Error Toast */}
+      {recorderError && !dismissedRecorderError && (
+        <div className="fixed bottom-20 left-4 z-40 flex max-w-sm items-start gap-2.5 rounded-xl border border-[#FF3B30]/30 bg-[#161618]/95 p-3.5 text-xs text-white backdrop-blur-xl">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF3B30]" />
+          <p className="flex-1 leading-relaxed text-[#E5E5EA]">{recorderError}</p>
+          <button
+            type="button"
+            onClick={() => setDismissedRecorderError(true)}
+            className="rounded p-0.5 text-[#98989D] hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Zone 1: Top Flat Utility Bar */}
+      <TopStatusPill
+        telemetry={telemetry}
+        outputDimensions={decodedSize ? { width: stageW, height: stageH } : null}
+        analyserNode={analyserNode}
+        isStreamLoading={isStreamLoading}
+        framingGuide={settings.framingGuide}
+        onSetFramingGuide={(mode) => updateSettings({ framingGuide: mode })}
+        recorderState={recorderState}
+        recordingDuration={recordingDuration}
+        directToDiskActive={settings.directToDisk && supportsDirectToDisk}
+        encoderModeLabel={encoderModeLabel}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+      />
+
+      {/* Zone 2: Clean Flat Lens-Aligned Prompter Card */}
+      <PrompterCard
+        scriptContent={activeScript.content}
+        onChangeScriptContent={(content) =>
+          handleUpdateScript(activeScript.id, { content })
+        }
+        wordCount={wordCount}
+        settings={settings}
+        onUpdateSettings={updateSettings}
+        isPlaying={isPlaying}
+        onTogglePlay={togglePlay}
+        onResetToTop={resetToTop}
+        onNudgeOffset={nudgeOffset}
+        viewportRef={prompterViewportRef}
+        contentRef={prompterContentRef}
+        textBlockRef={prompterTextBlockRef}
+        progressBarRef={prompterProgressRef}
+        recorderState={recorderState}
+        countdownRemaining={countdownRemaining}
+        countdownTotal={settings.countdownSeconds}
+        onCancelCountdown={cancelCountdown}
+      />
+
+      {/* Zone 3: Auto-Hiding Flat Control Bar */}
+      <BottomDock
+        activePanel={activePanel}
+        onTogglePanel={setActivePanel}
+        recorderState={recorderState}
+        onRecordAction={() => {
+          void handleRecordAction();
+        }}
+        countdownSeconds={settings.countdownSeconds}
+        onCycleCountdown={handleCycleCountdown}
+        isDimmed={isDockDimmed}
+        onWakeDock={scheduleDockFade}
+        videoDevices={videoDevices}
+        audioDevices={audioDevices}
+        selectedVideoId={selectedVideoId}
+        selectedAudioId={selectedAudioId}
+        onSelectVideo={setSelectedVideoId}
+        onSelectAudio={setSelectedAudioId}
+        telemetry={telemetry}
+        supportsDirectToDisk={supportsDirectToDisk}
+        settings={settings}
+        onUpdateSettings={updateSettings}
+        wordCount={wordCount}
+        disabledRecord={!stream}
+      />
+
+      {/* Slide-over Script Drawer */}
+      <ScriptDrawer
+        isOpen={activePanel === 'scripts'}
+        onClose={() => setActivePanel(null)}
+        scripts={scripts}
+        activeScriptId={activeScript.id}
+        onSelectScript={(id) => {
+          setActiveScriptId(id);
+          pause();
+          resetToTop();
+        }}
+        onCreateScript={handleCreateScript}
+        onUpdateScript={handleUpdateScript}
+        onDeleteScript={handleDeleteScript}
+        onImportScript={handleImportScript}
+        wpm={settings.wpm}
+      />
+
+      {/* Instant Take Review Modal */}
+      <ReviewModal
+        result={lastResult}
+        onDownload={handleDownloadMp4}
+        onRetake={handleRetake}
+        onClose={clearResult}
+      />
+
+      {/* Keyboard Shortcuts Modal */}
+      <ShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+        onResetOnboarding={() => setOnboardingDismissed(false)}
+      />
+
+      {/* 3-Step Dismissible Quick Tour */}
+      <OnboardingHint
+        visible={!onboardingDismissed}
+        onDismiss={() => setOnboardingDismissed(true)}
+      />
+    </main>
+  );
+}
+
+export default App;
