@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
-import { VideoOff, RefreshCw, AlertTriangle, X } from 'lucide-react';
+import { VideoOff, RefreshCw, AlertTriangle, X, ShieldCheck, Video } from 'lucide-react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useMediaStream } from './hooks/useMediaStream';
 import { useMp4Recorder, type DiskSaveTarget } from './hooks/useMp4Recorder';
@@ -11,6 +11,7 @@ import { BottomDock } from './components/BottomDock';
 import { ScriptDrawer } from './components/ScriptDrawer';
 import { ReviewModal } from './components/ReviewModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
+import { PrivacyModal } from './components/PrivacyModal';
 import { OnboardingHint } from './components/OnboardingHint';
 import { DEFAULT_SCRIPTS, countSpokenWords } from './utils/scriptParser';
 import { computeOutputCrop } from './utils/croppedStream';
@@ -41,25 +42,31 @@ const DEFAULT_SETTINGS: PrompterSettings = {
 };
 
 export function App() {
+  const [ephemeralMode, setEphemeralMode] = useState(false);
   const [scripts, setScripts] = useLocalStorage<ScriptItem[]>(
     'teleprompter_scripts_v1',
     DEFAULT_SCRIPTS,
+    !ephemeralMode,
   );
   const [activeScriptId, setActiveScriptId] = useLocalStorage<string>(
     'teleprompter_active_script_v1',
     DEFAULT_SCRIPTS[0].id,
+    !ephemeralMode,
   );
   const [settings, setSettings] = useLocalStorage<PrompterSettings>(
     'teleprompter_settings_v3',
     DEFAULT_SETTINGS,
+    !ephemeralMode,
   );
   const [onboardingDismissed, setOnboardingDismissed] = useLocalStorage<boolean>(
     'teleprompter_onboarding_dismissed_v1',
     false,
+    !ephemeralMode,
   );
 
   const [activePanel, setActivePanel] = useState<DockPanel>(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [countdownRemaining, setCountdownRemaining] = useState<number | null>(null);
   const [isDockDimmed, setIsDockDimmed] = useState(false);
   const [dismissedRecorderError, setDismissedRecorderError] = useState(false);
@@ -102,8 +109,11 @@ export function App() {
     setSelectedVideoId,
     setSelectedAudioId,
     isLoading: isStreamLoading,
+    isPrivacyStopped,
     error: streamError,
     retryStream,
+    stopHardwareAccess,
+    resumeHardwareAccess,
   } = useMediaStream(settings.framingGuide);
 
   const {
@@ -416,6 +426,24 @@ export function App() {
     resetToTop();
   }, [clearResult, pause, resetToTop]);
 
+  const handleClearAllLocalData = useCallback(() => {
+    try {
+      window.localStorage.removeItem('teleprompter_scripts_v1');
+      window.localStorage.removeItem('teleprompter_active_script_v1');
+      window.localStorage.removeItem('teleprompter_settings_v1');
+      window.localStorage.removeItem('teleprompter_settings_v2');
+      window.localStorage.removeItem('teleprompter_settings_v3');
+      window.localStorage.removeItem('teleprompter_onboarding_dismissed_v1');
+    } catch {
+      // ignore storage errors
+    }
+    setScripts(DEFAULT_SCRIPTS);
+    setActiveScriptId(DEFAULT_SCRIPTS[0].id);
+    setSettings(DEFAULT_SETTINGS);
+    setOnboardingDismissed(false);
+    resetToTop();
+  }, [resetToTop, setActiveScriptId, setOnboardingDismissed, setScripts, setSettings]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -433,6 +461,10 @@ export function App() {
         }
         if (isShortcutsOpen) {
           setIsShortcutsOpen(false);
+          return;
+        }
+        if (isPrivacyOpen) {
+          setIsPrivacyOpen(false);
           return;
         }
         if (activePanel) {
@@ -486,6 +518,7 @@ export function App() {
     clearResult,
     handleRecordAction,
     isShortcutsOpen,
+    isPrivacyOpen,
     lastResult,
     recorderState,
     resetToTop,
@@ -535,16 +568,47 @@ export function App() {
             <h2 className="mb-1.5 text-sm font-semibold text-white">
               Camera Access Needed
             </h2>
-            <p className="mb-5 text-xs leading-relaxed text-[#98989D]">
+            <p className="mb-3 text-xs leading-relaxed text-[#98989D]">
               {streamError}
+            </p>
+            <div className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-[#30D158]/15 px-3 py-1 text-[11px] font-medium text-[#30D158]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>100% Offline · Zero server uploads</span>
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={retryStream}
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A84FF] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A84FF]/90"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Retry Camera</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Privacy Hardware Kill-Switch Overlay */}
+      {isPrivacyStopped && !streamError && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/92 p-6">
+          <div className="max-w-sm rounded-2xl border border-white/10 bg-[#161618] p-6 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#FF9F0A]/15 text-[#FF9F0A]">
+              <VideoOff className="h-5 w-5" />
+            </div>
+            <h2 className="mb-1.5 text-sm font-semibold text-white">
+              Camera & Mic Paused
+            </h2>
+            <p className="mb-5 text-xs leading-relaxed text-[#98989D]">
+              Hardware access is stopped (indicator light off). You can keep editing scripts offline and resume anytime.
             </p>
             <button
               type="button"
-              onClick={retryStream}
-              className="inline-flex items-center gap-2 rounded-full bg-[#0A84FF] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0A84FF]/90"
+              onClick={resumeHardwareAccess}
+              className="inline-flex items-center gap-2 rounded-full bg-[#30D158] px-5 py-2 text-xs font-semibold text-black transition-colors hover:bg-[#30D158]/90"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry Camera</span>
+              <Video className="h-3.5 w-3.5" />
+              <span>Resume Camera & Mic</span>
             </button>
           </div>
         </div>
@@ -577,6 +641,9 @@ export function App() {
         recordingDuration={recordingDuration}
         directToDiskActive={settings.directToDisk && supportsDirectToDisk}
         encoderModeLabel={encoderModeLabel}
+        isPrivacyStopped={isPrivacyStopped}
+        ephemeralMode={ephemeralMode}
+        onOpenPrivacy={() => setIsPrivacyOpen(true)}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
       />
 
@@ -660,6 +727,26 @@ export function App() {
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
         onResetOnboarding={() => setOnboardingDismissed(false)}
+      />
+
+      {/* 100% Offline & Privacy Center Modal */}
+      <PrivacyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+        isPrivacyStopped={isPrivacyStopped}
+        isRecordingOrFinalizing={
+          recorderState === 'recording' || recorderState === 'finalizing'
+        }
+        onStopHardwareAccess={stopHardwareAccess}
+        onResumeHardwareAccess={resumeHardwareAccess}
+        ephemeralMode={ephemeralMode}
+        onToggleEphemeralMode={() => setEphemeralMode((v) => !v)}
+        onClearAllLocalData={handleClearAllLocalData}
+        supportsDirectToDisk={supportsDirectToDisk}
+        directToDisk={settings.directToDisk}
+        onToggleDirectToDisk={() =>
+          updateSettings({ directToDisk: !settings.directToDisk })
+        }
       />
 
       {/* 3-Step Dismissible Quick Tour */}

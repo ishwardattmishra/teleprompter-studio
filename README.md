@@ -15,6 +15,12 @@ A 100% client-side, zero-backend **4K Teleprompter & Video Recording Studio** bu
 - **1:1 WYSIWYG Output Modes (`Native` · `16:9` · `9:16`):** Switches hardware orientation via `applyConstraints()` when supported or center-crops via an offscreen canvas (`computeOutputCrop`), ensuring what you frame onscreen matches the exported `.mp4`.
 - **60fps GPU-Accelerated Prompter (`usePrompterScroll`):** Drives scrolling via `requestAnimationFrame` mutating `translate3d(0, -offsetY, 0)` directly on the DOM ref with zero React re-renders per frame.
 - **Smart Script Studio:** Multi-script `localStorage` persistence, `.txt` / `.md` local import & drag-and-drop, WPM + estimated reading time (`135 WPM · ~33s`), `[PAUSE]` / `[CUE]` amber tags (excluded from spoken word count), and `**bold**` vocal emphasis.
+- **100% Offline & Privacy Center (`PrivacyModal`):**
+  - Clickable **`100% Local`** shield badge in the top bar explaining zero server uploads, zero telemetry/cookies, and offline readiness.
+  - **Hardware Camera & Mic Kill Switch:** Stop/resume hardware tracks anytime (`Stop Feed` turns off webcam/mic indicator LEDs while editing scripts).
+  - **Ephemeral Session Mode:** Pause saving scripts and preferences to `localStorage` on shared devices.
+  - **One-Click Clear Saved Local Data:** Erase all locally stored scripts and preferences immediately.
+  - **Strict Browser-Enforced Isolation (`public/_headers`):** Ships with `Content-Security-Policy` (`connect-src 'self'`), `Referrer-Policy: no-referrer`, `Permissions-Policy`, `COOP`, and `COEP`.
 - **Beamsplitter & Studio Controls:** Draggable/resizable lens-aligned prompter card, upper-third eye-line ticks, opacity (`0%–90%`), font size, line spacing, horizontal/vertical text flip for beamsplitter rigs, mirror video preview toggle (exported `.mp4` stays unmirrored), `Off / 3s / 5s` countdown ring, auto-hiding bottom dock, and an Instant Take Review Modal.
 
 ---
@@ -52,6 +58,7 @@ teleprompter-studio/
 │   │   ├── BottomDock.tsx        # Auto-hiding 5-control dock + Devices & Style popovers
 │   │   ├── FramingGuides.tsx     # Apple Camera-style rule-of-thirds overlay
 │   │   ├── OnboardingHint.tsx    # Dismissible 3-step studio quick tour
+│   │   ├── PrivacyModal.tsx      # 100% offline guarantees & hardware/storage privacy controls
 │   │   ├── PrompterCard.tsx      # Draggable/resizable lens-aligned prompter & countdown ring
 │   │   ├── ReviewModal.tsx       # Instant MP4 playback, metadata, Download & Retake
 │   │   ├── ScriptDrawer.tsx      # Slide-over multi-script editor & .txt/.md importer
@@ -132,6 +139,8 @@ The project is pre-configured for static hosting on **Cloudflare Pages**, includ
   Permissions-Policy: camera=(self), microphone=(self)
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self';
+  Referrer-Policy: no-referrer
 ```
 
 ### Option 1: Git Integration (Recommended)

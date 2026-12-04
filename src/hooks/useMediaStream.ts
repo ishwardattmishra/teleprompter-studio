@@ -48,8 +48,11 @@ export interface UseMediaStreamReturn {
   setSelectedVideoId: (deviceId: string) => void;
   setSelectedAudioId: (deviceId: string) => void;
   isLoading: boolean;
+  isPrivacyStopped: boolean;
   error: string | null;
   retryStream: () => void;
+  stopHardwareAccess: () => void;
+  resumeHardwareAccess: () => void;
 }
 
 export function useMediaStream(framingGuide: FramingGuideMode = 'off'): UseMediaStreamReturn {
@@ -61,6 +64,7 @@ export function useMediaStream(framingGuide: FramingGuideMode = 'off'): UseMedia
   const [selectedVideoId, setSelectedVideoId] = useState<string>('');
   const [selectedAudioId, setSelectedAudioId] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isPrivacyStopped, setIsPrivacyStopped] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
 
@@ -334,6 +338,14 @@ export function useMediaStream(framingGuide: FramingGuideMode = 'off'): UseMedia
   }, [framingGuide]);
 
   useEffect(() => {
+    if (isPrivacyStopped) {
+      stopActiveStream();
+      setStream(null);
+      setTelemetry(null);
+      setIsLoading(false);
+      return;
+    }
+
     const prev = lastRequestedDevicesRef.current;
     if (
       prev &&
@@ -349,7 +361,7 @@ export function useMediaStream(framingGuide: FramingGuideMode = 'off'): UseMedia
     return () => {
       stopActiveStream();
     };
-  }, [acquireStream, selectedVideoId, selectedAudioId, retryNonce, stopActiveStream]);
+  }, [acquireStream, isPrivacyStopped, selectedVideoId, selectedAudioId, retryNonce, stopActiveStream]);
 
   useEffect(() => {
     if (!navigator.mediaDevices?.addEventListener) return;
@@ -363,6 +375,22 @@ export function useMediaStream(framingGuide: FramingGuideMode = 'off'): UseMedia
   }, [refreshDevices]);
 
   const retryStream = useCallback(() => {
+    setIsPrivacyStopped(false);
+    setRetryNonce((n) => n + 1);
+  }, []);
+
+  const stopHardwareAccess = useCallback(() => {
+    setIsPrivacyStopped(true);
+    stopActiveStream();
+    setStream(null);
+    setTelemetry(null);
+    setError(null);
+    setIsLoading(false);
+  }, [stopActiveStream]);
+
+  const resumeHardwareAccess = useCallback(() => {
+    setIsPrivacyStopped(false);
+    lastRequestedDevicesRef.current = null;
     setRetryNonce((n) => n + 1);
   }, []);
 
@@ -377,7 +405,10 @@ export function useMediaStream(framingGuide: FramingGuideMode = 'off'): UseMedia
     setSelectedVideoId,
     setSelectedAudioId,
     isLoading,
+    isPrivacyStopped,
     error,
     retryStream,
+    stopHardwareAccess,
+    resumeHardwareAccess,
   };
 }

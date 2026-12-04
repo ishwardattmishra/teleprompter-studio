@@ -5,6 +5,7 @@ import {
   X,
   Film,
   CheckCircle2,
+  ShieldCheck,
 } from 'lucide-react';
 import type { RecordingResult } from '../types/studio';
 import { formatBytes, formatTimer } from '../utils/scriptParser';
@@ -73,6 +74,10 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
           </span>
           <span className="rounded-full bg-[#242426] px-3 py-1 text-[11px] text-[#98989D]">
             {result.codecLabel}
+          </span>
+          <span className="flex items-center gap-1 rounded-full bg-[#30D158]/15 px-3 py-1 text-[11px] font-medium text-[#30D158]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Encoded 100% locally · Never uploaded</span>
           </span>
           {result.savedToDisk && (
             <span className="flex items-center gap-1 rounded-full bg-[#30D158]/15 px-3 py-1 text-[11px] font-medium text-[#30D158]">

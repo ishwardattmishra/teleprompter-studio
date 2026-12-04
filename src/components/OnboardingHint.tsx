@@ -16,8 +16,8 @@ const STEPS = [
     body: 'Open Scripts to paste or import .txt/.md files. Use [PAUSE] cues, **bold** emphasis, and ↑/↓ for live WPM.',
   },
   {
-    title: '3. WYSIWYG 4K MP4 Recording',
-    body: 'Choose Native, 16:9, or 9:16 above. What you see in the camera frame matches your exported .mp4 1:1.',
+    title: '3. 100% Offline & Private',
+    body: 'Zero servers, zero uploads, zero tracking—even with Wi-Fi off. Choose Native, 16:9, or 9:16 above and record locally to MP4.',
   },
 ];
 

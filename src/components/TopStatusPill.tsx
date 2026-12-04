@@ -5,6 +5,7 @@ import {
   HardDrive,
   HelpCircle,
   Loader2,
+  ShieldCheck,
 } from 'lucide-react';
 import type { FramingGuideMode, RecorderState, StreamTelemetry } from '../types/studio';
 import { formatTimer } from '../utils/scriptParser';
@@ -20,6 +21,9 @@ interface TopStatusPillProps {
   recordingDuration: number;
   directToDiskActive: boolean;
   encoderModeLabel: string;
+  isPrivacyStopped: boolean;
+  ephemeralMode: boolean;
+  onOpenPrivacy: () => void;
   onOpenShortcuts: () => void;
 }
 
@@ -42,6 +46,9 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
   recordingDuration,
   directToDiskActive,
   encoderModeLabel,
+  isPrivacyStopped,
+  ephemeralMode,
+  onOpenPrivacy,
   onOpenShortcuts,
 }) => {
   const segmentRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -147,6 +154,11 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
                 {telemetry.tier} · {displayResolution} · {telemetry.frameRate}fps
               </span>
             </>
+          ) : isPrivacyStopped ? (
+            <>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FF9F0A]" />
+              <span className="text-[#FF9F0A]">Camera Off</span>
+            </>
           ) : (
             <>
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF3B30]" />
@@ -212,6 +224,23 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
             <span>Saving…</span>
           </div>
         )}
+
+        {/* 100% Offline & Privacy Center Button */}
+        <button
+          type="button"
+          onClick={onOpenPrivacy}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+            ephemeralMode || isPrivacyStopped
+              ? 'bg-[#0A84FF]/20 text-[#0A84FF] hover:bg-[#0A84FF]/30'
+              : 'bg-[#30D158]/15 text-[#30D158] hover:bg-[#30D158]/25'
+          }`}
+          title="100% Offline · Zero server uploads · Click for Privacy Controls"
+        >
+          <ShieldCheck className="h-3 w-3" />
+          <span className="hidden sm:inline">
+            {ephemeralMode ? 'Ephemeral' : '100% Local'}
+          </span>
+        </button>
 
         {/* Shortcuts Button */}
         <button

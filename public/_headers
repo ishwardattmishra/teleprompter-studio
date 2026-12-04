@@ -2,3 +2,5 @@
   Permissions-Policy: camera=(self), microphone=(self)
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self';
+  Referrer-Policy: no-referrer
