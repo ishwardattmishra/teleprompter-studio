@@ -168,3 +168,9 @@ npx wrangler pages deploy dist --project-name=teleprompter-studio
 ## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+---
+
+## License (Zero Liability)
+
+Released into the public domain under **[The Unlicense](LICENSE)** (`https://unlicense.org/`). You are free to use, copy, modify, publish, distribute, or host this software however you please, for any purpose—provided **"as is"** without warranty or liability of any kind.

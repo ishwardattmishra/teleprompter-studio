@@ -456,26 +456,59 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) =>
       </section>
       </main>
 
-      {/* Quiet Editorial Footer */}
+      {/* Quiet Editorial Footer & Zero-Liability License */}
       <footer className="border-t border-[#1C1B18]/10 bg-[#F7F5F0] py-12">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center">
-          <div>
-            <div className="font-display text-xl text-[#1C1B18]">
-              Ready for a clean take?
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <div className="font-display text-xl text-[#1C1B18]">
+                Ready for a clean take?
+              </div>
+              <p className="mt-1 text-xs text-[#5C5850]">
+                100% browser-based · Zero backend · Free forever
+              </p>
             </div>
-            <p className="mt-1 text-xs text-[#5C5850]">
-              100% browser-based · Zero backend · Free forever
-            </p>
+
+            <button
+              type="button"
+              onClick={onStartRecording}
+              className="inline-flex items-center gap-2.5 rounded-lg bg-[#D94426] px-6 py-3 text-sm font-medium text-[#FAF8F4] transition-colors hover:bg-[#C1381C]"
+            >
+              <span className="h-2 w-2 rounded-full bg-white" />
+              <span>Launch Teleprompter Studio</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onStartRecording}
-            className="inline-flex items-center gap-2.5 rounded-lg bg-[#D94426] px-6 py-3 text-sm font-medium text-[#FAF8F4] transition-colors hover:bg-[#C1381C]"
+          <div
+            id="license"
+            className="mt-10 border-t border-[#1C1B18]/10 pt-6 text-xs leading-relaxed text-[#5C5850]"
           >
-            <span className="h-2 w-2 rounded-full bg-white" />
-            <span>Launch Teleprompter Studio</span>
-          </button>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <p>
+                <span className="font-semibold text-[#1C1B18]">
+                  Public Domain (The Unlicense) · Zero Liability:
+                </span>{' '}
+                Use, copy, modify, or host this software however you please, for personal or commercial use. Provided “as is” with no warranty and no liability of any kind.
+              </p>
+              <a
+                href="https://unlicense.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 font-medium text-[#1C1B18] underline decoration-[#1C1B18]/25 underline-offset-4 hover:decoration-[#1C1B18]"
+              >
+                unlicense.org
+              </a>
+            </div>
+
+            <details className="mt-3">
+              <summary className="cursor-pointer select-none text-[11px] font-medium text-[#736E65] hover:text-[#1C1B18]">
+                Read full zero-liability disclaimer
+              </summary>
+              <p className="mt-2 max-w-4xl text-[11px] leading-relaxed text-[#736E65]">
+                This is free and unencumbered software released into the public domain under The Unlicense. Anyone is free to copy, modify, publish, use, compile, sell, or distribute this software for any purpose, commercial or non-commercial, and by any means. THE SOFTWARE IS PROVIDED &ldquo;AS IS&rdquo;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+              </p>
+            </details>
+          </div>
         </div>
       </footer>
     </div>

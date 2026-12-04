@@ -255,6 +255,10 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({
               </button>
             </div>
           </div>
+
+          <p className="mt-3 text-[11px] leading-relaxed text-[#736E65]">
+            Released under The Unlicense (Public Domain). Use freely as you please—provided “as is” with zero warranty and zero liability.
+          </p>
         </div>
       </div>
     </div>
