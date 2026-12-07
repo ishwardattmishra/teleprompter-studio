@@ -142,7 +142,7 @@ The desktop wrapper (`electron/main.cjs` + `electron/preload.cjs`) bundles the V
 
 ### Direct Download URLs (via GitHub Releases)
 
-Triggered automatically on `v*` tags or manually from the **Actions** tab via [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml):
+Triggered automatically on every push to `main` (auto-incrementing `1.0.x`, tagging, and publishing to GitHub Releases) or manually via **Actions → Run workflow** (`patch` / `minor` / `major`) in [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml):
 
 - **Latest Release Page:** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest`
 - **macOS (Apple Silicon):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-mac-arm64.dmg`
