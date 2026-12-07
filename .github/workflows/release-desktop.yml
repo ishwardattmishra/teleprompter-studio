@@ -71,22 +71,24 @@ jobs:
       - name: Typecheck & build web bundle
         run: npm run typecheck && npm run build
 
-      - name: Generate self-signed Authenticode certificate (when no paid cert secret is set)
-        if: ${{ secrets.WIN_CSC_LINK == '' }}
+      - name: Package Windows installers (CA signed or self-signed Authenticode)
         shell: pwsh
-        run: |
-          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Teleprompter Studio (Self-Signed)" -CertStoreLocation "Cert:\CurrentUser\My" -NotAfter (Get-Date).AddYears(2)
-          $pw = ConvertTo-SecureString -String "teleprompter-selfsign" -Force -AsPlainText
-          $pfxPath = Join-Path $env:RUNNER_TEMP "selfsign.pfx"
-          Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pw | Out-Null
-          "WIN_SELF_PFX=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "WIN_SELF_PASS=teleprompter-selfsign" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-      - name: Package Windows installers
         env:
-          CSC_LINK: ${{ secrets.WIN_CSC_LINK != '' && secrets.WIN_CSC_LINK || env.WIN_SELF_PFX }}
-          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD != '' && secrets.WIN_CSC_KEY_PASSWORD || env.WIN_SELF_PASS }}
-        run: npx electron-builder --win --publish never
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:WIN_CSC_LINK)) {
+            $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Teleprompter Studio (Self-Signed)" -CertStoreLocation "Cert:\CurrentUser\My" -NotAfter (Get-Date).AddYears(2)
+            $pw = ConvertTo-SecureString -String "teleprompter-selfsign" -Force -AsPlainText
+            $pfxPath = Join-Path $env:RUNNER_TEMP "selfsign.pfx"
+            Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pw | Out-Null
+            $env:CSC_LINK = $pfxPath
+            $env:CSC_KEY_PASSWORD = "teleprompter-selfsign"
+          } else {
+            $env:CSC_LINK = $env:WIN_CSC_LINK
+            $env:CSC_KEY_PASSWORD = $env:WIN_CSC_KEY_PASSWORD
+          }
+          npx electron-builder --win --publish never
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -119,7 +121,7 @@ jobs:
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
           else
-            echo "name=${{ inputs.release_tag || 'v1.0.0' }}" >> "$GITHUB_OUTPUT"
+            echo "name=${{ github.event.inputs.release_tag || 'v1.0.0' }}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create GitHub Release with direct downloads
