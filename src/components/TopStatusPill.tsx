@@ -27,6 +27,7 @@ interface TopStatusPillProps {
   onOpenPrivacy: () => void;
   onOpenShortcuts: () => void;
   onBackToHome?: () => void;
+  onSwitchToPrompterOnly?: () => void;
 }
 
 const FRAMING_OPTIONS: Array<{ mode: FramingGuideMode; label: string }> = [
@@ -53,6 +54,7 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
   onOpenPrivacy,
   onOpenShortcuts,
   onBackToHome,
+  onSwitchToPrompterOnly,
 }) => {
   const segmentRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
@@ -254,6 +256,18 @@ export const TopStatusPill: React.FC<TopStatusPillProps> = ({
             {ephemeralMode ? 'Private' : '100% Local'}
           </span>
         </button>
+
+        {onSwitchToPrompterOnly && (
+          <button
+            type="button"
+            disabled={isRecordingOrFinalizing}
+            onClick={onSwitchToPrompterOnly}
+            className="hidden rounded-md bg-[#262420] px-2 py-1 text-[11px] font-medium text-[#E5E0D5] transition-colors hover:bg-[#322F2A] disabled:opacity-40 md:inline-flex"
+            title="Switch to Teleprompter-Only Mode (frees webcam for Teams/Zoom)"
+          >
+            Prompter Only
+          </button>
+        )}
 
         <button
           type="button"

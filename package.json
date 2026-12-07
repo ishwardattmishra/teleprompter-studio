@@ -2,12 +2,20 @@
   "name": "teleprompter-studio",
   "private": true,
   "version": "1.0.0",
+  "description": "100% offline 4K Teleprompter and MP4 Recording Studio with screen-share-invisible desktop overlay mode.",
+  "author": "Ishwar Datt Mishra",
+  "license": "Unlicense",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "dev:desktop": "ELECTRON_START_URL=http://localhost:5173/prompter electron .",
+    "build:desktop": "npm run build && electron-builder",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:win": "npm run build && electron-builder --win"
   },
   "browserslist": [
     "defaults and fully supports es6-module"
@@ -23,6 +31,8 @@
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "tailwindcss": "^4.1.7",
     "typescript": "~5.8.3",
     "vite": "^6.3.5"

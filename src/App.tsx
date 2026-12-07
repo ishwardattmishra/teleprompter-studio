@@ -1,10 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { LandingPage } from './components/LandingPage';
 import { StudioPage } from './components/StudioPage';
+import { TeleprompterOnlyPage } from './components/TeleprompterOnlyPage';
 import { TermsModal } from './components/TermsModal';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import './types/desktop';
 
-type AppRoute = 'landing' | 'studio';
+type AppRoute = 'landing' | 'studio' | 'prompter';
+
+function isRunningInDesktopApp(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.desktopBridge?.isDesktopApp ?? window.desktopBridge);
+}
 
 function resolveRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') return 'landing';
@@ -12,23 +18,42 @@ function resolveRouteFromLocation(): AppRoute {
   if (path === '/studio' || window.location.hash === '#/studio') {
     return 'studio';
   }
+  if (
+    isRunningInDesktopApp() &&
+    (path === '/prompter' || window.location.hash === '#/prompter')
+  ) {
+    return 'prompter';
+  }
   return 'landing';
 }
 
 export function App() {
+  const isDesktopApp = isRunningInDesktopApp();
   const [route, setRoute] = useState<AppRoute>(resolveRouteFromLocation);
   const [termsAccepted, setTermsAccepted] = useLocalStorage<boolean>(
     'teleprompter_terms_accepted_v1',
     false,
   );
-  const [showTermsPrompt, setShowTermsPrompt] = useState(false);
+  const [pendingTarget, setPendingTarget] = useState<'studio' | 'prompter' | null>(null);
+
+  // If a browser user lands on /prompter directly, normalize URL back to /
+  useEffect(() => {
+    if (!isDesktopApp && window.location.pathname.replace(/\/+$/, '') === '/prompter') {
+      window.history.replaceState({}, '', '/');
+      setRoute('landing');
+    }
+  }, [isDesktopApp]);
 
   useEffect(() => {
-    document.title =
-      route === 'studio' && termsAccepted
-        ? 'Studio — Teleprompter Studio (100% Offline 4K Recorder)'
-        : 'Teleprompter Studio — Free 100% Offline 4K Teleprompter & MP4 Recorder';
-  }, [route, termsAccepted]);
+    if (route === 'studio' && termsAccepted) {
+      document.title = 'Studio — Teleprompter Studio (100% Offline 4K Recorder)';
+    } else if (route === 'prompter' && isDesktopApp && termsAccepted) {
+      document.title = 'Teleprompter Only — Teleprompter Studio';
+    } else {
+      document.title =
+        'Teleprompter Studio — Free 100% Offline 4K Teleprompter & MP4 Recorder';
+    }
+  }, [isDesktopApp, route, termsAccepted]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -38,49 +63,80 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigateTo = useCallback((target: AppRoute) => {
-    const nextPath = target === 'studio' ? '/studio' : '/';
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
-    setRoute(target);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, []);
+  const navigateTo = useCallback(
+    (target: AppRoute) => {
+      const safeTarget: AppRoute =
+        target === 'prompter' && !isDesktopApp ? 'landing' : target;
+      const nextPath =
+        safeTarget === 'studio'
+          ? '/studio'
+          : safeTarget === 'prompter'
+            ? '/prompter'
+            : '/';
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+      setRoute(safeTarget);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [isDesktopApp],
+  );
 
-  const handleRequestStudio = useCallback(() => {
-    if (termsAccepted) {
-      navigateTo('studio');
-    } else {
-      setShowTermsPrompt(true);
-    }
-  }, [navigateTo, termsAccepted]);
+  const handleRequestProtectedRoute = useCallback(
+    (target: 'studio' | 'prompter') => {
+      if (target === 'prompter' && !isDesktopApp) return;
+      if (termsAccepted) {
+        navigateTo(target);
+      } else {
+        setPendingTarget(target);
+      }
+    },
+    [isDesktopApp, navigateTo, termsAccepted],
+  );
 
   const handleAcceptTerms = useCallback(() => {
     setTermsAccepted(true);
-    setShowTermsPrompt(false);
-    navigateTo('studio');
-  }, [navigateTo, setTermsAccepted]);
+    const dest: AppRoute =
+      pendingTarget ?? (route === 'prompter' && isDesktopApp ? 'prompter' : 'studio');
+    setPendingTarget(null);
+    navigateTo(dest);
+  }, [isDesktopApp, navigateTo, pendingTarget, route, setTermsAccepted]);
 
   const handleCancelTerms = useCallback(() => {
-    setShowTermsPrompt(false);
-    if (route === 'studio') {
+    setPendingTarget(null);
+    if (route === 'studio' || route === 'prompter') {
       navigateTo('landing');
     }
   }, [navigateTo, route]);
 
-  // Direct visits to /studio without accepted terms must accept before camera/studio mounts
-  const needsGateOnDirectStudio = route === 'studio' && !termsAccepted;
+  const needsGateOnDirectProtectedRoute =
+    (route === 'studio' || (route === 'prompter' && isDesktopApp)) && !termsAccepted;
 
   return (
     <>
       {route === 'studio' && termsAccepted ? (
-        <StudioPage onBackToHome={() => navigateTo('landing')} />
+        <StudioPage
+          onBackToHome={() => navigateTo('landing')}
+          onSwitchToPrompterOnly={
+            isDesktopApp ? () => navigateTo('prompter') : undefined
+          }
+        />
+      ) : route === 'prompter' && isDesktopApp && termsAccepted ? (
+        <TeleprompterOnlyPage
+          onBackToHome={() => navigateTo('landing')}
+          onSwitchToCameraStudio={() => navigateTo('studio')}
+        />
       ) : (
-        <LandingPage onStartRecording={handleRequestStudio} />
+        <LandingPage
+          onStartRecording={() => handleRequestProtectedRoute('studio')}
+          onOpenTeleprompterOnly={
+            isDesktopApp ? () => handleRequestProtectedRoute('prompter') : undefined
+          }
+        />
       )}
 
       <TermsModal
-        isOpen={showTermsPrompt || needsGateOnDirectStudio}
+        isOpen={pendingTarget !== null || needsGateOnDirectProtectedRoute}
         onAccept={handleAcceptTerms}
         onCancel={handleCancelTerms}
       />

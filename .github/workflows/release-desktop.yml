@@ -1,0 +1,144 @@
+name: Build & Release Desktop Apps (Mac & Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    name: Build macOS (.dmg & .zip)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & build web bundle
+        run: npm run typecheck && npm run build
+
+      - name: Package macOS installers (Apple Developer signed or ad-hoc self-signed)
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: npx electron-builder --mac --publish never
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-builds
+          path: |
+            release/*.dmg
+            release/*.zip
+          if-no-files-found: error
+
+  build-win:
+    name: Build Windows (.exe Setup & Portable)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & build web bundle
+        run: npm run typecheck && npm run build
+
+      - name: Generate self-signed Authenticode certificate (when no paid cert secret is set)
+        if: ${{ secrets.WIN_CSC_LINK == '' }}
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Teleprompter Studio (Self-Signed)" -CertStoreLocation "Cert:\CurrentUser\My" -NotAfter (Get-Date).AddYears(2)
+          $pw = ConvertTo-SecureString -String "teleprompter-selfsign" -Force -AsPlainText
+          $pfxPath = Join-Path $env:RUNNER_TEMP "selfsign.pfx"
+          Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pw | Out-Null
+          "WIN_SELF_PFX=$pfxPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "WIN_SELF_PASS=teleprompter-selfsign" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Package Windows installers
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK != '' && secrets.WIN_CSC_LINK || env.WIN_SELF_PFX }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD != '' && secrets.WIN_CSC_KEY_PASSWORD || env.WIN_SELF_PASS }}
+        run: npx electron-builder --win --publish never
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-builds
+          path: release/*.exe
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release & Download URLs
+    needs: [build-mac, build-win]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download macOS builds
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-builds
+          path: release-assets
+
+      - name: Download Windows builds
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-builds
+          path: release-assets
+
+      - name: Resolve release tag
+        id: tag
+        shell: bash
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ inputs.release_tag || 'v1.0.0' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release with direct downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: Teleprompter Studio ${{ steps.tag.outputs.name }}
+          draft: false
+          prerelease: false
+          files: release-assets/*
+          body: |
+            ## Teleprompter Studio Desktop (${{ steps.tag.outputs.name }})
+
+            Includes **100% Offline 4K MP4 Studio** plus the desktop-exclusive **Teleprompter-Only Mode** hidden from Microsoft Teams, Zoom, Google Meet, and entire-screen capture (`NSWindow.sharingType` on macOS / `WDA_EXCLUDEFROMCAPTURE` on Windows).
+
+            ### Direct Downloads
+            - **macOS (Apple Silicon M1–M4):** `Teleprompter-Studio-mac-arm64.dmg`
+            - **macOS (Intel):** `Teleprompter-Studio-mac-x64.dmg`
+            - **Windows (Installer):** `Teleprompter-Studio-Setup-win-x64.exe`
+            - **Windows (Portable):** `Teleprompter-Studio-Portable-win-x64.exe`
+
+            > **Note on Self-Signed / Unnotarized Builds:** Unless Apple Developer ID / Windows CA signing secrets are configured in repository secrets, macOS Gatekeeper may ask you to go to **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr "/Applications/Teleprompter Studio.app"`), and Windows SmartScreen may show **More info → Run anyway** on first launch.

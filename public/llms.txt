@@ -19,3 +19,4 @@ Teleprompter Studio combines a distraction-free 60fps GPU-accelerated teleprompt
 
 - `/`: Product overview, interactive reading specimen, free/offline guarantees, and FAQ.
 - `/studio`: Full-screen teleprompter and 4K MP4 recording studio.
+- Desktop App (`Mac` & `Windows`): Includes an exclusive Teleprompter-Only overlay mode hidden from Teams/Zoom/Meet screen sharing via OS window protection.

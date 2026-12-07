@@ -11,11 +11,15 @@ import { formatReadingEstimate, estimateReadingSeconds } from '../utils/scriptPa
 
 interface LandingPageProps {
   onStartRecording: () => void;
+  onOpenTeleprompterOnly?: () => void;
 }
 
 const SPECIMEN_WORDS = 42;
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({
+  onStartRecording,
+  onOpenTeleprompterOnly,
+}) => {
   const [demoWpm, setDemoWpm] = useState<number>(135);
   const [demoAlign, setDemoAlign] = useState<'left' | 'center'>('left');
   const [demoFont, setDemoFont] = useState<'serif' | 'sans'>('serif');
@@ -78,7 +82,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) =>
               A quiet, lens-aligned teleprompter and 4K MP4 recorder that lives entirely inside your browser. Write on warm paper, rehearse at your natural speaking pace, and export clean takes straight to your drive—with zero accounts, zero watermarks, and nothing sent to a server.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={onStartRecording}
@@ -88,17 +92,42 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartRecording }) =>
                 <ArrowRight className="h-4 w-4" />
               </button>
 
+              {onOpenTeleprompterOnly && (
+                <button
+                  type="button"
+                  onClick={onOpenTeleprompterOnly}
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#1C1B18]/18 bg-[#FCFBF8] px-5 py-3 text-sm font-medium text-[#1C1B18] transition-colors hover:bg-white"
+                >
+                  <span>Teleprompter Only</span>
+                </button>
+              )}
+
               <a
                 href="#privacy"
                 className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-[#4E4A43] underline decoration-[#1C1B18]/25 underline-offset-4 transition-colors hover:text-[#1C1B18] hover:decoration-[#1C1B18]"
               >
-                <span>Inspect privacy guarantees</span>
+                <span>Privacy guarantees</span>
                 <ArrowDownRight className="h-3.5 w-3.5" />
               </a>
             </div>
 
             <p className="mt-4 text-xs text-[#736E65]">
-              Camera and microphone access are only requested once you open the studio.
+              {onOpenTeleprompterOnly ? (
+                'Use Teleprompter Only during Teams/Zoom calls without locking your webcam. Camera permission is only requested in recording mode.'
+              ) : (
+                <>
+                  Camera and microphone access are only requested once you open the studio. Need an invisible Teleprompter-Only overlay for Teams/Zoom?{' '}
+                  <a
+                    href="https://github.com/ishwardattmishra/teleprompter-studio/releases/latest"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[#1C1B18] underline decoration-[#1C1B18]/25 underline-offset-2 hover:decoration-[#1C1B18]"
+                  >
+                    Download the Mac / Windows app
+                  </a>
+                  .
+                </>
+              )}
             </p>
           </div>
 

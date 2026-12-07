@@ -46,9 +46,13 @@ const DEFAULT_SETTINGS: PrompterSettings = {
 
 interface StudioPageProps {
   onBackToHome: () => void;
+  onSwitchToPrompterOnly?: () => void;
 }
 
-export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
+export const StudioPage: React.FC<StudioPageProps> = ({
+  onBackToHome,
+  onSwitchToPrompterOnly,
+}) => {
   const [ephemeralMode, setEphemeralMode] = useState(false);
   const [scripts, setScripts] = useLocalStorage<ScriptItem[]>(
     'teleprompter_scripts_v1',
@@ -649,6 +653,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({ onBackToHome }) => {
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
         onBackToHome={onBackToHome}
+        onSwitchToPrompterOnly={onSwitchToPrompterOnly}
       />
 
       {/* Zone 2: Clean Flat Lens-Aligned Prompter Card */}

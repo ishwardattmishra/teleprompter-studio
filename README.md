@@ -21,6 +21,10 @@ A 100% client-side, zero-backend **4K Teleprompter & Video Recording Studio** bu
   - **Ephemeral Session Mode:** Pause saving scripts and preferences to `localStorage` on shared devices.
   - **One-Click Clear Saved Local Data:** Erase all locally stored scripts and preferences immediately.
   - **Strict Browser-Enforced Isolation (`public/_headers`):** Ships with `Content-Security-Policy` (`connect-src 'self'`), `Referrer-Policy: no-referrer`, `Permissions-Policy`, `COOP`, and `COEP`.
+- **Teleprompter-Only Mode (Mac & Windows Desktop App Exclusive):**
+  - Available exclusively inside the native Electron desktop app (hidden in standard web browsers, which cannot block entire-screen capture).
+  - Runs with zero webcam/microphone lock so Microsoft Teams, Zoom, Google Meet, or OBS can use your camera normally.
+  - Enables OS-level screen-share invisibility (`win.setContentProtection(true)` — macOS `NSWindow.sharingType = .none` and Windows `WDA_EXCLUDEFROMCAPTURE`), **Always on Top** floating over full-screen presentations, and a **Compact** webcam-aligned strip mode.
 - **Beamsplitter & Studio Controls:** Draggable/resizable lens-aligned prompter card, upper-third eye-line ticks, opacity (`0%–90%`), font size, line spacing, horizontal/vertical text flip for beamsplitter rigs, mirror video preview toggle (exported `.mp4` stays unmirrored), `Off / 3s / 5s` countdown ring, auto-hiding bottom dock, and an Instant Take Review Modal.
 
 ---
@@ -128,6 +132,42 @@ npm run build
 
 # Preview the production dist/ build locally
 npm run preview
+```
+
+---
+
+## How to Build & Download Mac & Windows Desktop Apps
+
+The desktop wrapper (`electron/main.cjs` + `electron/preload.cjs`) bundles the Vite build into native macOS (`.dmg`/`.zip`) and Windows (`.exe`) apps with OS-level capture protection (`setContentProtection(true)`), making the teleprompter window invisible to Teams, Zoom, Google Meet, and entire-screen capture.
+
+### Direct Download URLs (via GitHub Releases)
+
+Triggered automatically on `v*` tags or manually from the **Actions** tab via [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml):
+
+- **Latest Release Page:** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest`
+- **macOS (Apple Silicon):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-mac-arm64.dmg`
+- **macOS (Intel):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-mac-x64.dmg`
+- **Windows (Installer):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-Setup-win-x64.exe`
+- **Windows (Portable):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-Portable-win-x64.exe`
+
+### Code Signing & Self-Signing Notes
+
+- **Default (No Secrets Required):** GitHub Actions automatically applies **ad-hoc macOS self-signing** (via [`electron/afterPack.cjs`](electron/afterPack.cjs) with camera/mic entitlements) and an ephemeral **Windows self-signed Authenticode `.pfx`**. Note that self-signed builds still trigger macOS Gatekeeper (*Privacy & Security → Open Anyway*) and Windows SmartScreen (*More info → Run anyway*) on public machines.
+- **Full Production Signing (Optional Secrets):** To eliminate Gatekeeper/SmartScreen prompts for public users, add these repository secrets and the workflow will use them automatically:
+  - **macOS:** `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`
+  - **Windows:** `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`
+
+### Local Desktop Commands
+
+```bash
+# Run Electron desktop app against local Vite server (starts in Teleprompter-Only mode)
+npm run dev:desktop
+
+# Build macOS installer (.dmg / .zip in release/)
+npm run build:mac
+
+# Build Windows installer (.exe NSIS / portable in release/)
+npm run build:win
 ```
 
 ---

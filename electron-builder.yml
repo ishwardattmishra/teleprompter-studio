@@ -1,0 +1,42 @@
+appId: com.teleprompterstudio.app
+productName: Teleprompter Studio
+afterPack: electron/afterPack.cjs
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+mac:
+  category: public.app-category.video
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  artifactName: Teleprompter-Studio-mac-${arch}.${ext}
+  extendInfo:
+    NSCameraUsageDescription: Teleprompter Studio uses your camera for local 4K video recording.
+    NSMicrophoneUsageDescription: Teleprompter Studio uses your microphone for local audio recording and level metering.
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Teleprompter-Studio-Setup-win-${arch}.${ext}
+portable:
+  artifactName: Teleprompter-Studio-Portable-win-${arch}.${ext}
