@@ -138,7 +138,7 @@ npm run preview
 
 ## How to Build & Download Mac & Windows Desktop Apps
 
-The desktop wrapper (`electron/main.cjs` + `electron/preload.cjs`) bundles the Vite build into native macOS (`.dmg`/`.zip`) and Windows (`.exe`) apps with OS-level capture protection (`setContentProtection(true)`), making the teleprompter window invisible to Teams, Zoom, Google Meet, and entire-screen capture.
+The desktop wrapper (`electron/main.cjs` + `electron/preload.cjs`) bundles the Vite build into native macOS Apple Silicon (`.dmg`) and Windows (`.exe`) apps with OS-level capture protection (`setContentProtection(true)`), making the teleprompter window invisible to Teams, Zoom, Google Meet, and entire-screen capture.
 
 ### Direct Download URLs (via GitHub Releases)
 
@@ -146,7 +146,6 @@ Triggered automatically on `v*` tags or manually from the **Actions** tab via [`
 
 - **Latest Release Page:** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest`
 - **macOS (Apple Silicon):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-mac-arm64.dmg`
-- **macOS (Intel):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-mac-x64.dmg`
 - **Windows (Installer):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-Setup-win-x64.exe`
 - **Windows (Portable):** `https://github.com/ishwardattmishra/teleprompter-studio/releases/latest/download/Teleprompter-Studio-Portable-win-x64.exe`
 
@@ -163,7 +162,7 @@ Triggered automatically on `v*` tags or manually from the **Actions** tab via [`
 # Run Electron desktop app against local Vite server (starts in Teleprompter-Only mode)
 npm run dev:desktop
 
-# Build macOS installer (.dmg / .zip in release/)
+# Build macOS installer (.dmg in release/)
 npm run build:mac
 
 # Build Windows installer (.exe NSIS / portable in release/)

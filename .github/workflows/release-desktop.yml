@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-mac:
-    name: Build macOS (.dmg & .zip)
+    name: Build macOS (Apple Silicon .dmg)
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -56,13 +56,11 @@ jobs:
           fi
           npx electron-builder --mac --publish never
 
-      - name: Upload macOS artifacts
+      - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: macos-builds
-          path: |
-            release/*.dmg
-            release/*.zip
+          path: release/*.dmg
           if-no-files-found: error
 
   build-win:
@@ -152,7 +150,6 @@ jobs:
 
             ### Direct Downloads
             - **macOS (Apple Silicon M1–M4):** `Teleprompter-Studio-mac-arm64.dmg`
-            - **macOS (Intel):** `Teleprompter-Studio-mac-x64.dmg`
             - **Windows (Installer):** `Teleprompter-Studio-Setup-win-x64.exe`
             - **Windows (Portable):** `Teleprompter-Studio-Portable-win-x64.exe`
 
