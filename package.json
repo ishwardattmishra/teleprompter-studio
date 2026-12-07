@@ -1,7 +1,7 @@
 {
   "name": "teleprompter-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "100% offline 4K Teleprompter and MP4 Recording Studio with screen-share-invisible desktop overlay mode.",
   "author": "Ishwar Datt Mishra",
   "license": "Unlicense",
