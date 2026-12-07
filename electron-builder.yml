@@ -13,6 +13,7 @@ files:
   - package.json
   - "!node_modules/**/*"
 mac:
+  icon: build/icon.icns
   category: public.app-category.video
   hardenedRuntime: true
   gatekeeperAssess: false
@@ -27,6 +28,7 @@ mac:
       arch:
         - arm64
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:

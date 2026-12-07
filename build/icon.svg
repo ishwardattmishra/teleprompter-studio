@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <!-- Soft outer shadow for macOS icon grid depth -->
+    <filter id="squircle-shadow" x="40" y="52" width="944" height="960" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000000" flood-opacity="0.42" />
+    </filter>
+
+    <!-- Subtle glow behind the optical REC lens -->
+    <radialGradient id="lens-ambient" cx="512" cy="512" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D94426" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#D94426" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#D94426" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Darkroom studio charcoal surface -->
+    <linearGradient id="bg-grad" x1="180" y1="88" x2="844" y2="936" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#282621" />
+      <stop offset="52%" stop-color="#1A1916" />
+      <stop offset="100%" stop-color="#11100E" />
+    </linearGradient>
+
+    <!-- Rim highlight along the squircle -->
+    <linearGradient id="rim-grad" x1="512" y1="88" x2="512" y2="936" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F1EA" stop-opacity="0.22" />
+      <stop offset="35%" stop-color="#F4F1EA" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#F4F1EA" stop-opacity="0.03" />
+    </linearGradient>
+
+    <!-- Prompter glass interior gradient -->
+    <linearGradient id="glass-grad" x1="512" y1="224" x2="512" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F1EA" stop-opacity="0.065" />
+      <stop offset="100%" stop-color="#F4F1EA" stop-opacity="0.015" />
+    </linearGradient>
+
+    <!-- Optical REC orb gradient -->
+    <linearGradient id="rec-grad" x1="440" y1="420" x2="584" y2="604" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F25C3B" />
+      <stop offset="55%" stop-color="#D94426" />
+      <stop offset="100%" stop-color="#A82C14" />
+    </linearGradient>
+
+    <!-- Specular glint on the lens orb -->
+    <radialGradient id="rec-highlight" cx="478" cy="466" r="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7F2" stop-opacity="0.45" />
+      <stop offset="55%" stop-color="#FFF7F2" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#FFF7F2" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Base macOS/Windows squircle -->
+  <g filter="url(#squircle-shadow)">
+    <rect x="88" y="88" width="848" height="848" rx="192" fill="url(#bg-grad)" />
+    <rect x="89.5" y="89.5" width="845" height="845" rx="190.5" stroke="url(#rim-grad)" stroke-width="3" />
+  </g>
+
+  <!-- Warm ambient lens glow -->
+  <circle cx="512" cy="512" r="240" fill="url(#lens-ambient)" />
+
+  <!-- Beamsplitter prompter glass frame -->
+  <rect x="196" y="232" width="632" height="560" rx="76" fill="url(#glass-grad)" stroke="#F4F1EA" stroke-opacity="0.22" stroke-width="10" />
+
+  <!-- Subtle corner viewfinder ticks -->
+  <path d="M244 300V280C244 274.477 248.477 270 254 270H274" stroke="#F4F1EA" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round" />
+  <path d="M780 300V280C780 274.477 775.523 270 770 270H750" stroke="#F4F1EA" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round" />
+  <path d="M244 724V744C244 749.523 248.477 754 254 754H274" stroke="#F4F1EA" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round" />
+  <path d="M780 724V744C780 749.523 775.523 754 770 754H750" stroke="#F4F1EA" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Upper teleprompter script lines (scrolled cue lines) -->
+  <rect x="284" y="310" width="456" height="22" rx="11" fill="#F4F1EA" fill-opacity="0.34" />
+  <rect x="336" y="358" width="352" height="26" rx="13" fill="#F4F1EA" fill-opacity="0.72" />
+
+  <!-- Lower teleprompter script lines -->
+  <rect x="312" y="640" width="400" height="26" rx="13" fill="#F4F1EA" fill-opacity="0.72" />
+  <rect x="364" y="692" width="296" height="22" rx="11" fill="#F4F1EA" fill-opacity="0.34" />
+
+  <!-- Optical camera lens housing & REC dot -->
+  <circle cx="512" cy="512" r="106" fill="#0F0E0C" stroke="#F4F1EA" stroke-opacity="0.22" stroke-width="8" />
+  <circle cx="512" cy="512" r="78" fill="url(#rec-grad)" />
+  <circle cx="512" cy="512" r="78" fill="url(#rec-highlight)" />
+</svg>

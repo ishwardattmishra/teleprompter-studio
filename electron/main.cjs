@@ -13,6 +13,7 @@ const { pathToFileURL } = require('url');
 const fs = require('fs');
 
 const DIST_DIR = path.join(__dirname, '..', 'dist');
+const WINDOW_ICON_PATH = path.join(__dirname, 'icon.png');
 
 // Register secure custom protocol so React Router paths (/, /studio, /prompter)
 // and WebCodecs / getUserMedia / localStorage run identically to HTTPS.
@@ -109,6 +110,7 @@ function createMainWindow() {
     height: 800,
     minWidth: 420,
     minHeight: 240,
+    icon: fs.existsSync(WINDOW_ICON_PATH) ? WINDOW_ICON_PATH : undefined,
     backgroundColor: '#11100E',
     autoHideMenuBar: true,
     webPreferences: {
@@ -183,6 +185,9 @@ ipcMain.handle('desktop:set-compact-mode', (_event, compact) => {
 });
 
 app.whenReady().then(async () => {
+  if (process.platform === 'darwin' && app.dock && fs.existsSync(WINDOW_ICON_PATH)) {
+    app.dock.setIcon(WINDOW_ICON_PATH);
+  }
   registerAppProtocol();
   await setupMediaPermissions();
   createMainWindow();
